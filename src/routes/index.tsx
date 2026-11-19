@@ -1,23 +1,129 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
+import { boardQuery, CATEGORIES, type Category, type Post } from "@/lib/board";
+import { useAuth } from "@/lib/auth";
+import { BoardHeader } from "@/components/board/BoardHeader";
+import { PinnedNote, StickyNote } from "@/components/board/StickyNote";
+import { EventsCard } from "@/components/board/EventsCard";
+import { CouncilCard } from "@/components/board/CouncilCard";
+import { IdeaBox } from "@/components/board/IdeaBox";
+import { PostEditor } from "@/components/board/editors";
+import { cn } from "@/lib/utils";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Schwarzes Brett · Lernpartner:innenrat Friedensschule Osnabrück" },
+      {
+        name: "description",
+        content:
+          "Neuigkeiten, Termine, Ideen- und Kummerkasten des Lernpartner:innenrats der Friedensschule Osnabrück.",
+      },
+      { property: "og:title", content: "Schwarzes Brett des Lernpartner:innenrats" },
+      {
+        property: "og:description",
+        content: "Was der LPR der Friedensschule Osnabrück gerade plant – alles auf einen Blick.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(boardQuery),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+type Filter = "alle" | Category;
+
 function Index() {
+  const { data } = useSuspenseQuery(boardQuery);
+  const { user, isLpr } = useAuth();
+  const editable = Boolean(user && isLpr);
+  const [filter, setFilter] = useState<Filter>("alle");
+  const [editing, setEditing] = useState<{ open: boolean; item?: Post; key: number }>({ open: false, key: 0 });
+  const openEditor = (item?: Post) => setEditing((s) => ({ open: true, item, key: s.key + 1 }));
+
+  const pinned = data.posts.filter((p) => p.pinned);
+  const notes = data.posts.filter((p) => !p.pinned && (filter === "alle" || p.category === filter));
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-8">
+      <BoardHeader />
+
+      <div className="board-frame mt-5 px-4 pb-8 pt-8 sm:px-8 sm:pt-10">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="min-w-0 space-y-8">
+            {pinned.map((p) => (
+              <PinnedNote key={p.id} post={p} onEdit={editable ? () => openEditor(p) : undefined} />
+            ))}
+
+            <div className="flex flex-wrap items-center gap-2">
+              {(["alle", ...Object.keys(CATEGORIES)] as Filter[]).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setFilter(f)}
+                  aria-pressed={filter === f}
+                  className={cn(
+                    "rounded-full px-4 py-1.5 text-sm font-bold shadow-sm transition-colors",
+                    filter === f ? "bg-ink text-note-paper" : "bg-note-paper/85 text-ink hover:bg-note-paper",
+                  )}
+                >
+                  {f === "alle" ? "Alles" : CATEGORIES[f]}
+                </button>
+              ))}
+              {editable ? (
+                <button
+                  type="button"
+                  onClick={() => openEditor()}
+                  className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-pin px-4 py-1.5 text-sm font-bold text-accent-foreground shadow-md transition-transform hover:-translate-y-0.5"
+                >
+                  <Plus className="size-4" /> Zettel anpinnen
+                </button>
+              ) : (
+                <Link to="/auth" className="ml-auto text-sm font-semibold text-ink underline-offset-2 hover:underline">
+                  LPR-Mitglied? Anmelden zum Mitschreiben
+                </Link>
+              )}
+            </div>
+
+            {notes.length === 0 ? (
+              <p className="rounded-md bg-note-paper/80 p-6 text-center font-hand text-2xl">
+                Hier hängt gerade nichts.
+              </p>
+            ) : (
+              <div className="columns-1 gap-7 pt-2 sm:columns-2">
+                {notes.map((p, i) => (
+                  <StickyNote key={p.id} post={p} index={i} onEdit={editable ? () => openEditor(p) : undefined} />
+                ))}
+              </div>
+            )}
+          </div>
+
+          <aside className="space-y-10">
+            <EventsCard events={data.events} editable={editable} />
+            <CouncilCard members={data.members} editable={editable} />
+          </aside>
+        </div>
+
+        <div className="mt-12">
+          <IdeaBox />
+        </div>
+      </div>
+
+      <footer className="py-6 text-center text-sm font-semibold text-ink/70">
+        Lernpartner:innenrat der Friedensschule Osnabrück
+      </footer>
+
+      {editable && (
+        <PostEditor
+          key={editing.key}
+          open={editing.open}
+          item={editing.item}
+          onOpenChange={(o) => setEditing((s) => ({ ...s, open: o }))}
+        />
+      )}
+    </main>
   );
 }

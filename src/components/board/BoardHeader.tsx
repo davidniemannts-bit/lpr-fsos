@@ -1,0 +1,46 @@
+import { Link } from "@tanstack/react-router";
+import { Bird, Inbox, LogIn, LogOut } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+
+export function BoardHeader() {
+  const { user, signOut } = useAuth();
+  const name = (user?.user_metadata?.["display_name"] as string | undefined) ?? (user?.user_metadata?.["username"] as string | undefined);
+
+  return (
+    <header className="flex flex-col gap-4 rounded-xl bg-frame px-5 py-4 text-frame-foreground shadow-lg sm:flex-row sm:items-center sm:justify-between sm:px-7">
+      <Link to="/" className="flex items-center gap-3">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-note-paper text-primary shadow-inner">
+          <Bird className="size-6" />
+        </span>
+        <span>
+          <span className="block font-hand text-4xl leading-none sm:text-5xl">Schwarzes Brett</span>
+          <span className="block text-sm font-semibold tracking-wide opacity-85">
+            Lernpartner:innenrat · Friedensschule Osnabrück
+          </span>
+        </span>
+      </Link>
+      <div className="flex flex-wrap items-center gap-2">
+        {user ? (
+          <>
+            <span className="mr-1 text-sm opacity-85">Hallo {name}!</span>
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/kasten">
+                <Inbox /> Kummerkasten lesen
+              </Link>
+            </Button>
+            <Button variant="secondary" size="sm" onClick={signOut}>
+              <LogOut /> Abmelden
+            </Button>
+          </>
+        ) : (
+          <Button asChild variant="secondary" size="sm">
+            <Link to="/auth">
+              <LogIn /> LPR-Anmeldung
+            </Link>
+          </Button>
+        )}
+      </div>
+    </header>
+  );
+}
