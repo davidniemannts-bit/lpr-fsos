@@ -15,7 +15,7 @@ function initials(name: string) {
 const AVATAR_BG = ["bg-note-yellow", "bg-note-pink", "bg-note-blue", "bg-note-green"] as const;
 
 export function CouncilCard({ members, editable }: { members: Member[]; editable: boolean }) {
-  const [editing, setEditing] = useState<{ open: boolean; item?: Member; key: number }>({ open: false, key: 0 });
+  const [editing, setEditing] = useState<{ open: boolean; item?: Member | undefined; key: number }>({ open: false, key: 0 });
   const open = (item?: Member) => setEditing((s) => ({ open: true, item, key: s.key + 1 }));
 
   return (

@@ -5,7 +5,7 @@ import { formatDayNumber, formatMonthShort, formatWeekdayTime } from "@/lib/form
 import { EventEditor } from "./editors";
 
 export function EventsCard({ events, editable }: { events: BoardEvent[]; editable: boolean }) {
-  const [editing, setEditing] = useState<{ open: boolean; item?: BoardEvent; key: number }>({ open: false, key: 0 });
+  const [editing, setEditing] = useState<{ open: boolean; item?: BoardEvent | undefined; key: number }>({ open: false, key: 0 });
   const open = (item?: BoardEvent) => setEditing((s) => ({ open: true, item, key: s.key + 1 }));
 
   return (

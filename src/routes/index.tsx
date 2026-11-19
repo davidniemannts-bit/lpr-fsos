@@ -41,7 +41,7 @@ function Index() {
   const { user, isLpr } = useAuth();
   const editable = Boolean(user && isLpr);
   const [filter, setFilter] = useState<Filter>("alle");
-  const [editing, setEditing] = useState<{ open: boolean; item?: Post; key: number }>({ open: false, key: 0 });
+  const [editing, setEditing] = useState<{ open: boolean; item?: Post | undefined; key: number }>({ open: false, key: 0 });
   const openEditor = (item?: Post) => setEditing((s) => ({ open: true, item, key: s.key + 1 }));
 
   const pinned = data.posts.filter((p) => p.pinned);

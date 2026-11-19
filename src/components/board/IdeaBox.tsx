@@ -20,13 +20,13 @@ export function IdeaBox() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     const text = message.trim();
-    if (text.length < 3) return toast.error("Schreib bitte etwas mehr.");
+    if (text.length < 3) { toast.error("Schreib bitte etwas mehr."); return; }
     setBusy(true);
     const { error } = await supabase
       .from("box_messages")
       .insert({ kind, message: text, sender_name: name.trim() || null });
     setBusy(false);
-    if (error) return toast.error("Konnte nicht eingeworfen werden", { description: error.message });
+    if (error) { toast.error("Konnte nicht eingeworfen werden", { description: error.message }); return; }
     setMessage("");
     setName("");
     setSent(true);

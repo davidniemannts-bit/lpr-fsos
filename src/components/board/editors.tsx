@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-type EditorProps<T> = { open: boolean; onOpenChange: (open: boolean) => void; item?: T };
+type EditorProps<T> = { open: boolean; onOpenChange: (open: boolean) => void; item?: T | undefined };
 
 function useSaver(onDone: () => void) {
   const queryClient = useQueryClient();
@@ -62,7 +62,7 @@ function EditorShell({
   title: string;
   description: string;
   onSubmit: (e: FormEvent) => void;
-  onDelete?: () => void;
+  onDelete?: (() => void) | undefined;
   busy: boolean;
   children: ReactNode;
 }) {
@@ -103,7 +103,7 @@ export function PostEditor({ open, onOpenChange, item }: EditorProps<Post>) {
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (!title.trim()) return toast.error("Bitte gib eine Überschrift ein.");
+    if (!title.trim()) { toast.error("Bitte gib eine Überschrift ein."); return; }
     const values = { title: title.trim(), body: body.trim(), category, color, pinned };
     run(
       () =>
@@ -190,7 +190,7 @@ export function EventEditor({ open, onOpenChange, item }: EditorProps<BoardEvent
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (!title.trim() || !startsAt) return toast.error("Bitte Titel und Datum angeben.");
+    if (!title.trim() || !startsAt) { toast.error("Bitte Titel und Datum angeben."); return; }
     const values = {
       title: title.trim(),
       starts_at: new Date(startsAt).toISOString(),
@@ -247,7 +247,7 @@ export function MemberEditor({ open, onOpenChange, item }: EditorProps<Member>) 
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (!name.trim()) return toast.error("Bitte einen Namen angeben.");
+    if (!name.trim()) { toast.error("Bitte einen Namen angeben."); return; }
     const values = {
       name: name.trim(),
       role_title: roleTitle.trim(),

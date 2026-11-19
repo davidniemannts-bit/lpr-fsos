@@ -40,10 +40,10 @@ function KastenPage() {
   const { data, isLoading } = useQuery(boxQuery);
 
   const update = useMutation({
-    mutationFn: async (v: { id: string; done?: boolean; remove?: boolean }) => {
+    mutationFn: async (v: { id: string; done?: boolean | undefined; remove?: boolean | undefined }) => {
       const res = v.remove
         ? await supabase.from("box_messages").delete().eq("id", v.id)
-        : await supabase.from("box_messages").update({ done: v.done }).eq("id", v.id);
+        : await supabase.from("box_messages").update({ done: Boolean(v.done) }).eq("id", v.id);
       if (res.error) throw res.error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["box"] }),

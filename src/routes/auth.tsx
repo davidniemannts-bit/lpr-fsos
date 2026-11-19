@@ -53,11 +53,11 @@ function AuthPage() {
     e.preventDefault();
     const uname = normalizeUsername(username);
     if (!USERNAME_PATTERN.test(uname)) {
-      return toast.error("Benutzername: 3–30 Zeichen, nur Buchstaben a–z, Zahlen, Punkt, Strich.");
+      { toast.error("Benutzername: 3–30 Zeichen, nur Buchstaben a–z, Zahlen, Punkt, Strich."); return; }
     }
-    if (password.length < 6) return toast.error("Das Passwort braucht mindestens 6 Zeichen.");
+    if (password.length < 6) { toast.error("Das Passwort braucht mindestens 6 Zeichen."); return; }
     if (mode === "signup" && !confirmed) {
-      return toast.error("Bitte bestätige, dass du im LPR der Friedensschule Osnabrück bist.");
+      { toast.error("Bitte bestätige, dass du im LPR der Friedensschule Osnabrück bist."); return; }
     }
 
     setBusy(true);
@@ -73,7 +73,7 @@ function AuthPage() {
             },
           });
     setBusy(false);
-    if (error) return toast.error(translateError(error.message));
+    if (error) { toast.error(translateError(error.message)); return; }
     toast.success(mode === "login" ? "Willkommen zurück!" : "Konto angelegt – du kannst jetzt mitschreiben.");
     navigate({ to: "/", replace: true });
   }
