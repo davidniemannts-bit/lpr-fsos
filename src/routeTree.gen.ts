@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedKastenRouteImport } from './routes/_authenticated/kasten'
+import { Route as AuthenticatedProtokolleIndexRouteImport } from './routes/_authenticated/protokolle.index'
+import { Route as AuthenticatedProtokolleIdRouteImport } from './routes/_authenticated/protokolle.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -33,16 +35,32 @@ const AuthenticatedKastenRoute = AuthenticatedKastenRouteImport.update({
   path: '/kasten',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedProtokolleIndexRoute =
+  AuthenticatedProtokolleIndexRouteImport.update({
+    id: '/protokolle/',
+    path: '/protokolle/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedProtokolleIdRoute =
+  AuthenticatedProtokolleIdRouteImport.update({
+    id: '/protokolle/$id',
+    path: '/protokolle/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/kasten': typeof AuthenticatedKastenRoute
+  '/protokolle/$id': typeof AuthenticatedProtokolleIdRoute
+  '/protokolle/': typeof AuthenticatedProtokolleIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/kasten': typeof AuthenticatedKastenRoute
+  '/protokolle/$id': typeof AuthenticatedProtokolleIdRoute
+  '/protokolle': typeof AuthenticatedProtokolleIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -50,13 +68,22 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/kasten': typeof AuthenticatedKastenRoute
+  '/_authenticated/protokolle/$id': typeof AuthenticatedProtokolleIdRoute
+  '/_authenticated/protokolle/': typeof AuthenticatedProtokolleIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/kasten'
+  fullPaths: '/' | '/auth' | '/kasten' | '/protokolle/$id' | '/protokolle/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/kasten'
-  id: '__root__' | '/' | '/_authenticated' | '/auth' | '/_authenticated/kasten'
+  to: '/' | '/auth' | '/kasten' | '/protokolle/$id' | '/protokolle'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/kasten'
+    | '/_authenticated/protokolle/$id'
+    | '/_authenticated/protokolle/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -95,15 +122,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedKastenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/protokolle/': {
+      id: '/_authenticated/protokolle/'
+      path: '/protokolle'
+      fullPath: '/protokolle/'
+      preLoaderRoute: typeof AuthenticatedProtokolleIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/protokolle/$id': {
+      id: '/_authenticated/protokolle/$id'
+      path: '/protokolle/$id'
+      fullPath: '/protokolle/$id'
+      preLoaderRoute: typeof AuthenticatedProtokolleIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedKastenRoute: typeof AuthenticatedKastenRoute
+  AuthenticatedProtokolleIdRoute: typeof AuthenticatedProtokolleIdRoute
+  AuthenticatedProtokolleIndexRoute: typeof AuthenticatedProtokolleIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedKastenRoute: AuthenticatedKastenRoute,
+  AuthenticatedProtokolleIdRoute: AuthenticatedProtokolleIdRoute,
+  AuthenticatedProtokolleIndexRoute: AuthenticatedProtokolleIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

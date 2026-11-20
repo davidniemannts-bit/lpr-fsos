@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Bird, Inbox, LogIn, LogOut } from "lucide-react";
+import { Bird, ClipboardList, Inbox, LogOut } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 
@@ -21,7 +21,7 @@ export function BoardHeader() {
         </span>
       </Link>
       <div className="flex flex-wrap items-center gap-2">
-        {user ? (
+        {user && (
           <>
             <span className="mr-1 text-sm opacity-85">Hallo {name}!</span>
             <Button asChild variant="secondary" size="sm">
@@ -29,16 +29,15 @@ export function BoardHeader() {
                 <Inbox /> Kummerkasten lesen
               </Link>
             </Button>
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/protokolle">
+                <ClipboardList /> Protokolle
+              </Link>
+            </Button>
             <Button variant="secondary" size="sm" onClick={signOut}>
               <LogOut /> Abmelden
             </Button>
           </>
-        ) : (
-          <Button asChild variant="secondary" size="sm">
-            <Link to="/auth">
-              <LogIn /> LPR-Anmeldung
-            </Link>
-          </Button>
         )}
       </div>
     </header>

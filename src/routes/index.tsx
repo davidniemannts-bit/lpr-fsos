@@ -38,8 +38,8 @@ type Filter = "alle" | Category;
 
 function Index() {
   const { data } = useSuspenseQuery(boardQuery);
-  const { user, isLpr } = useAuth();
-  const editable = Boolean(user && isLpr);
+  const { user, canEdit } = useAuth();
+  const editable = Boolean(user && canEdit);
   const [filter, setFilter] = useState<Filter>("alle");
   const [editing, setEditing] = useState<{ open: boolean; item?: Post | undefined; key: number }>({ open: false, key: 0 });
   const openEditor = (item?: Post) => setEditing((s) => ({ open: true, item, key: s.key + 1 }));
@@ -73,7 +73,7 @@ function Index() {
                   {f === "alle" ? "Alles" : CATEGORIES[f]}
                 </button>
               ))}
-              {editable ? (
+              {editable && (
                 <button
                   type="button"
                   onClick={() => openEditor()}
@@ -81,10 +81,6 @@ function Index() {
                 >
                   <Plus className="size-4" /> Zettel anpinnen
                 </button>
-              ) : (
-                <Link to="/auth" className="ml-auto text-sm font-semibold text-ink underline-offset-2 hover:underline">
-                  LPR-Mitglied? Anmelden zum Mitschreiben
-                </Link>
               )}
             </div>
 
@@ -112,8 +108,19 @@ function Index() {
         </div>
       </div>
 
-      <footer className="py-6 text-center text-sm font-semibold text-ink/70">
-        Lernpartner:innenrat der Friedensschule Osnabrück
+      <footer className="grid grid-cols-[1fr_auto_1fr] items-end gap-3 py-6 text-sm font-semibold text-ink/70">
+        <span>
+          {!user && (
+            <Link
+              to="/auth"
+              className="text-xs font-normal text-ink/40 underline-offset-2 hover:text-ink/70 hover:underline"
+            >
+              LPR-Login
+            </Link>
+          )}
+        </span>
+        <span className="text-center">Lernpartner:innenrat der Friedensschule Osnabrück</span>
+        <span />
       </footer>
 
       {editable && (

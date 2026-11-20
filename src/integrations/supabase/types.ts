@@ -68,6 +68,18 @@ export type Database = {
         }
         Relationships: []
       }
+      editor_invites: {
+        Row: {
+          username: string
+        }
+        Insert: {
+          username: string
+        }
+        Update: {
+          username?: string
+        }
+        Relationships: []
+      }
       events: {
         Row: {
           created_at: string
@@ -155,6 +167,45 @@ export type Database = {
         }
         Relationships: []
       }
+      protocols: {
+        Row: {
+          absent: string[]
+          created_at: string
+          created_by: string | null
+          id: string
+          meeting_date: string
+          notes: string
+          roles: Json
+          title: string
+          topics: Json
+          updated_at: string
+        }
+        Insert: {
+          absent?: string[]
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          meeting_date?: string
+          notes?: string
+          roles?: Json
+          title?: string
+          topics?: Json
+          updated_at?: string
+        }
+        Update: {
+          absent?: string[]
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          meeting_date?: string
+          notes?: string
+          roles?: Json
+          title?: string
+          topics?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -181,6 +232,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_edit: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

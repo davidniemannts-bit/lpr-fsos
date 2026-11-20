@@ -18,7 +18,7 @@ export function StickyNote({
 }: {
   post: Post;
   index: number;
-  onEdit?: () => void;
+  onEdit?: (() => void) | undefined;
 }) {
   return (
     <article
@@ -49,7 +49,7 @@ export function StickyNote({
   );
 }
 
-export function PinnedNote({ post, onEdit }: { post: Post; onEdit?: () => void }) {
+export function PinnedNote({ post, onEdit }: { post: Post; onEdit?: (() => void) | undefined }) {
   return (
     <article className="note tilt-3 relative rounded-sm bg-note-yellow px-6 pb-6 pt-8 text-ink sm:px-8">
       <span className="pin" aria-hidden />

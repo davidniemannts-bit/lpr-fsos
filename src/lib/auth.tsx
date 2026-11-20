@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 type AuthState = {
   user: User | null;
   isLpr: boolean;
+  /** Darf Brett und Protokolle bearbeiten (freigeschaltete Redaktion). */
+  canEdit: boolean;
   ready: boolean;
   signOut: () => Promise<void>;
 };
@@ -16,6 +18,7 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLpr, setIsLpr] = useState(false);
+  const [canEdit, setCanEdit] = useState(false);
   const [ready, setReady] = useState(false);
   const router = useRouter();
   const navigate = useNavigate();
@@ -28,10 +31,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!active) return;
       setUser(u);
       if (u) {
-        const { data } = await supabase.rpc("is_lpr", { _user_id: u.id });
-        if (active) setIsLpr(Boolean(data));
+        const [lpr, edit] = await Promise.all([
+          supabase.rpc("is_lpr", { _user_id: u.id }),
+          supabase.rpc("can_edit", { _user_id: u.id }),
+        ]);
+        if (active) {
+          setIsLpr(Boolean(lpr.data));
+          setCanEdit(Boolean(edit.data));
+        }
       } else {
         setIsLpr(false);
+        setCanEdit(false);
       }
       if (active) setReady(true);
     }
@@ -60,7 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, isLpr, ready, signOut }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, isLpr, canEdit, ready, signOut }}>{children}</AuthContext.Provider>
   );
 }
 
