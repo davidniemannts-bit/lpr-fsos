@@ -1,12 +1,13 @@
 # Roadmap – Schwarzes Brett Lernpartner:innenrat
-
-- [ ] Pinnwand-Design (Kork, Zettel, Nadeln)
-- [ ] Anmeldung ohne E-Mail: Benutzername + Passwort, Bestätigung „Ich bin im LPR der Friedensschule Osnabrück“
-- [ ] Alle angemeldeten LPR-Mitglieder dürfen Zettel, Termine und Ratsmitglieder direkt auf dem Brett bearbeiten
-- [ ] Neuigkeiten & Aushänge
-- [ ] Termine
-- [ ] Ideen- & Kummerkasten (alle einwerfen, nur angemeldete LPR-Mitglieder lesen)
-- [ ] Wer ist im Rat?
-- [ ] Anmeldeknopf oben entfernen, unauffälliger Anmelde-Link unten links
-- [ ] Protokoll-Editor: Rollen (Vorsitz, Zeitwächter:in, Regelwächter:in, Redewächter:in, Feedback, Protokoll(führung)), Abwesende, Themen zum Abhaken mit Hinzufügen-Knopf – nur LPR liest
-- [ ] Bearbeiten nur für Frau Tewes, Milan Eckert und David Niemann
+- [x] Pinnwand-Design (Kork, Zettel, Nadeln)
+- [x] Neuigkeiten & Aushänge, Termine, Ideen- & Kummerkasten, Wer ist im Rat?
+- [x] Unauffälliger Anmelde-Link unten links
+- [x] Protokoll-Editor (Rollen, Abwesende, Themen zum Abhaken)
+- [ ] Alle Angemeldeten pinnen eigene Beiträge; bearbeiten/löschen nur eigene
+- [ ] Drei Admins (david.niemann, nina.tewes, milan.eckert) mit gleichen, vollen Rechten, serverseitig geprüft, nicht gegenseitig einschränkbar
+- [ ] Admin-Bereich: Benutzer verwalten, sperren, hinzufügen, löschen; Rechte; Beiträge & Nachrichten; Einstellungen
+- [ ] Registrierung: Bestätigungs-Code geht an niemann.david@outlook.de (Plus-Adresse je Benutzer), David gibt Konten frei (Code weitergeben oder im Admin-Bereich freigeben)
+- [ ] Rechte für normale Benutzer und Admins testen
+- [ ] Benutzerliste an David geben, damit er auswählt, wer entfernt wird (Liste geschickt, wartet auf Auswahl)
+- [x] Konto david.nieman (Tippfehler) löschen
+- [x] Konto elio.gartmeyer löschen

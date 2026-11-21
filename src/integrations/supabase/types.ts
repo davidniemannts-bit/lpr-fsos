@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_settings: {
+        Row: {
+          announcement: string
+          board_subtitle: string
+          board_title: string
+          id: boolean
+          posting_open: boolean
+          signup_open: boolean
+          updated_at: string
+        }
+        Insert: {
+          announcement?: string
+          board_subtitle?: string
+          board_title?: string
+          id?: boolean
+          posting_open?: boolean
+          signup_open?: boolean
+          updated_at?: string
+        }
+        Update: {
+          announcement?: string
+          board_subtitle?: string
+          board_title?: string
+          id?: boolean
+          posting_open?: boolean
+          signup_open?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       box_messages: {
         Row: {
           created_at: string
@@ -109,6 +139,7 @@ export type Database = {
       }
       posts: {
         Row: {
+          author_name: string
           body: string
           category: string
           color: string
@@ -117,8 +148,10 @@ export type Database = {
           id: string
           pinned: boolean
           title: string
+          updated_at: string
         }
         Insert: {
+          author_name?: string
           body?: string
           category?: string
           color?: string
@@ -127,8 +160,10 @@ export type Database = {
           id?: string
           pinned?: boolean
           title: string
+          updated_at?: string
         }
         Update: {
+          author_name?: string
           body?: string
           category?: string
           color?: string
@@ -137,6 +172,7 @@ export type Database = {
           id?: string
           pinned?: boolean
           title?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -206,6 +242,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_bans: {
+        Row: {
+          banned_by: string | null
+          created_at: string
+          reason: string
+          user_id: string
+        }
+        Insert: {
+          banned_by?: string | null
+          created_at?: string
+          reason?: string
+          user_id: string
+        }
+        Update: {
+          banned_by?: string | null
+          created_at?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -232,7 +289,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_candidates: { Args: never; Returns: string[] }
       can_edit: { Args: { _user_id: string }; Returns: boolean }
+      can_post: { Args: { _user_id: string }; Returns: boolean }
+      confirm_admin: { Args: { _target: string }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -240,10 +300,12 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_admin: { Args: { _user_id: string }; Returns: boolean }
+      is_banned: { Args: { _user_id: string }; Returns: boolean }
       is_lpr: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      app_role: "rat"
+      app_role: "rat" | "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -371,7 +433,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["rat"],
+      app_role: ["rat", "admin"],
     },
   },
 } as const

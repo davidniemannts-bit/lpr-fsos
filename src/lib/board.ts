@@ -33,3 +33,4 @@ export function noteColorClass(color: string) {
 }
 
 export const TILTS = ["tilt-1", "tilt-2", "tilt-3", "tilt-4"] as const;
+export type Settings = Board["settings"];

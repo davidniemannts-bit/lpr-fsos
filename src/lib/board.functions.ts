@@ -2,6 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
+const DEFAULT_SETTINGS = {
+  board_title: "Schwarzes Brett",
+  board_subtitle: "Lernpartner:innenrat · Friedensschule Osnabrück",
+  announcement: "",
+  signup_open: true,
+  posting_open: true,
+};
+
 // Öffentliche Leseabfrage fürs Brett: nur Daten, die ohnehin für alle sichtbar sind.
 export const getBoard = createServerFn({ method: "GET" }).handler(async () => {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
@@ -20,10 +28,10 @@ export const getBoard = createServerFn({ method: "GET" }).handler(async () => {
   });
 
   const since = new Date(Date.now() - 6 * 3600 * 1000).toISOString();
-  const [posts, events, members] = await Promise.all([
+  const [posts, events, members, settings] = await Promise.all([
     sb
       .from("posts")
-      .select("id, title, body, category, color, pinned, created_at")
+      .select("id, title, body, category, color, pinned, created_at, created_by, author_name")
       .order("pinned", { ascending: false })
       .order("created_at", { ascending: false }),
     sb
@@ -37,10 +45,19 @@ export const getBoard = createServerFn({ method: "GET" }).handler(async () => {
       .select("id, name, role_title, class_group, sort_order")
       .order("sort_order")
       .order("created_at"),
+    sb
+      .from("app_settings")
+      .select("board_title, board_subtitle, announcement, signup_open, posting_open")
+      .maybeSingle(),
   ]);
 
-  const error = posts.error ?? events.error ?? members.error;
+  const error = posts.error ?? events.error ?? members.error ?? settings.error;
   if (error) throw new Error(error.message);
 
-  return { posts: posts.data ?? [], events: events.data ?? [], members: members.data ?? [] };
+  return {
+    posts: posts.data ?? [],
+    events: events.data ?? [],
+    members: members.data ?? [],
+    settings: settings.data ?? DEFAULT_SETTINGS,
+  };
 });
