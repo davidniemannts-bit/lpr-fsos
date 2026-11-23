@@ -11,6 +11,7 @@ import { CouncilCard } from "@/components/board/CouncilCard";
 import { IdeaBox } from "@/components/board/IdeaBox";
 import { PostEditor } from "@/components/board/editors";
 import { cn } from "@/lib/utils";
+import { canManagePost } from "@/lib/permissions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -38,8 +39,10 @@ type Filter = "alle" | Category;
 
 function Index() {
   const { data } = useSuspenseQuery(boardQuery);
-  const { user, canEdit } = useAuth();
+  const { user, canEdit, canPost, isAdmin, isBanned } = useAuth();
   const editable = Boolean(user && canEdit);
+  const viewer = { userId: user?.id ?? null, isAdmin, isBanned };
+  const mayManage = (p: Post) => canManagePost(viewer, p);
   const [filter, setFilter] = useState<Filter>("alle");
   const [editing, setEditing] = useState<{ open: boolean; item?: Post | undefined; key: number }>({ open: false, key: 0 });
   const openEditor = (item?: Post) => setEditing((s) => ({ open: true, item, key: s.key + 1 }));
@@ -49,13 +52,23 @@ function Index() {
 
   return (
     <main className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-8">
-      <BoardHeader />
+      <BoardHeader title={data.settings.board_title} subtitle={data.settings.board_subtitle} />
+      {data.settings.announcement && (
+        <p className="mt-4 rounded-xl bg-note-yellow px-5 py-3 text-sm font-semibold text-ink shadow-md">
+          {data.settings.announcement}
+        </p>
+      )}
+      {user && isBanned && (
+        <p className="mt-4 rounded-xl bg-destructive px-5 py-3 text-sm font-semibold text-destructive-foreground shadow-md">
+          Dein Konto ist gesperrt. Du kannst nur noch lesen.
+        </p>
+      )}
 
       <div className="board-frame mt-5 px-4 pb-8 pt-8 sm:px-8 sm:pt-10">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0 space-y-8">
             {pinned.map((p) => (
-              <PinnedNote key={p.id} post={p} onEdit={editable ? () => openEditor(p) : undefined} />
+              <PinnedNote key={p.id} post={p} onEdit={mayManage(p) ? () => openEditor(p) : undefined} />
             ))}
 
             <div className="flex flex-wrap items-center gap-2">
@@ -73,7 +86,7 @@ function Index() {
                   {f === "alle" ? "Alles" : CATEGORIES[f]}
                 </button>
               ))}
-              {editable && (
+              {user && canPost && (
                 <button
                   type="button"
                   onClick={() => openEditor()}
@@ -91,7 +104,7 @@ function Index() {
             ) : (
               <div className="columns-1 gap-7 pt-2 sm:columns-2">
                 {notes.map((p, i) => (
-                  <StickyNote key={p.id} post={p} index={i} onEdit={editable ? () => openEditor(p) : undefined} />
+                  <StickyNote key={p.id} post={p} index={i} onEdit={mayManage(p) ? () => openEditor(p) : undefined} />
                 ))}
               </div>
             )}
@@ -123,7 +136,7 @@ function Index() {
         <span />
       </footer>
 
-      {editable && (
+      {user && (
         <PostEditor
           key={editing.key}
           open={editing.open}

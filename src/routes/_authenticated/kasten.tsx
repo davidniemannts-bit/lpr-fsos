@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatDateTime } from "@/lib/format";
 import { BoardHeader } from "@/components/board/BoardHeader";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth";
+import { NoAccess } from "@/components/board/NoAccess";
 
 export const Route = createFileRoute("/_authenticated/kasten")({
   head: () => ({
@@ -36,6 +38,13 @@ const boxQuery = {
 };
 
 function KastenPage() {
+  const { isAdmin, ready } = useAuth();
+  if (!ready) return null;
+  if (!isAdmin) return <NoAccess />;
+  return <KastenInner />;
+}
+
+function KastenInner() {
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery(boxQuery);
 

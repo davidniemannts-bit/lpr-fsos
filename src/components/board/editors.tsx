@@ -26,6 +26,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth";
 
 type EditorProps<T> = { open: boolean; onOpenChange: (open: boolean) => void; item?: T | undefined };
 
@@ -99,12 +100,13 @@ export function PostEditor({ open, onOpenChange, item }: EditorProps<Post>) {
   const [category, setCategory] = useState<Category>((item?.category as Category) ?? "info");
   const [color, setColor] = useState<NoteColor>((item?.color as NoteColor) ?? "yellow");
   const [pinned, setPinned] = useState(item?.pinned ?? false);
+  const { isAdmin } = useAuth();
   const { busy, run } = useSaver(() => onOpenChange(false));
 
   function submit(e: FormEvent) {
     e.preventDefault();
     if (!title.trim()) { toast.error("Bitte gib eine Überschrift ein."); return; }
-    const values = { title: title.trim(), body: body.trim(), category, color, pinned };
+    const values = { title: title.trim(), body: body.trim(), category, color, ...(isAdmin ? { pinned } : {}) };
     run(
       () =>
         item
@@ -169,10 +171,12 @@ export function PostEditor({ open, onOpenChange, item }: EditorProps<Post>) {
           ))}
         </div>
       </div>
-      <label className="flex items-center gap-2 text-sm">
-        <Checkbox checked={pinned} onCheckedChange={(v) => setPinned(v === true)} />
-        Oben als „Wichtig!“ anpinnen
-      </label>
+      {isAdmin && (
+        <label className="flex items-center gap-2 text-sm">
+          <Checkbox checked={pinned} onCheckedChange={(v) => setPinned(v === true)} />
+          Oben als „Wichtig!“ anpinnen (nur Admins)
+        </label>
+      )}
     </EditorShell>
   );
 }

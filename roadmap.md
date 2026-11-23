@@ -11,3 +11,4 @@
 - [ ] Benutzerliste an David geben, damit er auswählt, wer entfernt wird (Liste geschickt, wartet auf Auswahl)
 - [x] Konto david.nieman (Tippfehler) löschen
 - [x] Konto elio.gartmeyer löschen
+- [ ] Sicherheitsprüfung (schnell + gründlich) durchführen

@@ -36,6 +36,7 @@ export function StickyNote({
       </div>
       <h3 className="mt-3 font-hand text-3xl leading-none">{post.title}</h3>
       {post.body && <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed">{post.body}</p>}
+      <p className="mt-3 text-xs font-semibold text-ink-soft">angepinnt von {post.author_name || "LPR"}</p>
       {onEdit && (
         <button
           type="button"

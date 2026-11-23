@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedKastenRouteImport } from './routes/_authenticated/kasten'
 import { Route as AuthenticatedProtokolleIndexRouteImport } from './routes/_authenticated/protokolle.index'
 import { Route as AuthenticatedProtokolleIdRouteImport } from './routes/_authenticated/protokolle.$id'
@@ -29,6 +30,11 @@ const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedKastenRoute = AuthenticatedKastenRouteImport.update({
   id: '/kasten',
@@ -51,6 +57,7 @@ const AuthenticatedProtokolleIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/kasten': typeof AuthenticatedKastenRoute
   '/protokolle/$id': typeof AuthenticatedProtokolleIdRoute
   '/protokolle/': typeof AuthenticatedProtokolleIndexRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/kasten': typeof AuthenticatedKastenRoute
   '/protokolle/$id': typeof AuthenticatedProtokolleIdRoute
   '/protokolle': typeof AuthenticatedProtokolleIndexRoute
@@ -67,20 +75,23 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/kasten': typeof AuthenticatedKastenRoute
   '/_authenticated/protokolle/$id': typeof AuthenticatedProtokolleIdRoute
   '/_authenticated/protokolle/': typeof AuthenticatedProtokolleIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/kasten' | '/protokolle/$id' | '/protokolle/'
+  fullPaths:
+    '/' | '/auth' | '/admin' | '/kasten' | '/protokolle/$id' | '/protokolle/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/kasten' | '/protokolle/$id' | '/protokolle'
+  to: '/' | '/auth' | '/admin' | '/kasten' | '/protokolle/$id' | '/protokolle'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/admin'
     | '/_authenticated/kasten'
     | '/_authenticated/protokolle/$id'
     | '/_authenticated/protokolle/'
@@ -115,6 +126,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/kasten': {
       id: '/_authenticated/kasten'
       path: '/kasten'
@@ -140,12 +158,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedKastenRoute: typeof AuthenticatedKastenRoute
   AuthenticatedProtokolleIdRoute: typeof AuthenticatedProtokolleIdRoute
   AuthenticatedProtokolleIndexRoute: typeof AuthenticatedProtokolleIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedKastenRoute: AuthenticatedKastenRoute,
   AuthenticatedProtokolleIdRoute: AuthenticatedProtokolleIdRoute,
   AuthenticatedProtokolleIndexRoute: AuthenticatedProtokolleIndexRoute,
