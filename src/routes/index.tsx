@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { boardQuery, CATEGORIES, type Category, type Post } from "@/lib/board";
 import { useAuth } from "@/lib/auth";
 import { BoardHeader } from "@/components/board/BoardHeader";
@@ -44,6 +44,20 @@ function Index() {
   const viewer = { userId: user?.id ?? null, isAdmin, isBanned };
   const mayManage = (p: Post) => canManagePost(viewer, p);
   const [filter, setFilter] = useState<Filter>("alle");
+  const [showFeedbackInfo, setShowFeedbackInfo] = useState(false);
+
+  useEffect(() => {
+    const storageKey = "lpr-feedback-info-seen";
+    try {
+      if (!window.localStorage.getItem(storageKey)) {
+        window.localStorage.setItem(storageKey, "true");
+        setShowFeedbackInfo(true);
+      }
+    } catch {
+      // If browser storage is unavailable, still show the information this visit.
+      setShowFeedbackInfo(true);
+    }
+  }, []);
   const [editing, setEditing] = useState<{ open: boolean; item?: Post | undefined; key: number }>({ open: false, key: 0 });
   const openEditor = (item?: Post) => setEditing((s) => ({ open: true, item, key: s.key + 1 }));
 
@@ -52,6 +66,45 @@ function Index() {
 
   return (
     <main className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-8">
+      {showFeedbackInfo && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowFeedbackInfo(false);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="feedback-info-title"
+            aria-describedby="feedback-info-description"
+            className="relative w-full max-w-md rounded-2xl border border-ink/10 bg-note-paper p-6 text-ink shadow-2xl sm:p-8"
+          >
+            <button
+              type="button"
+              onClick={() => setShowFeedbackInfo(false)}
+              aria-label="Hinweis schließen"
+              className="absolute right-3 top-3 rounded-full p-2 text-ink/60 transition-colors hover:bg-ink/10 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+            >
+              <X className="size-5" />
+            </button>
+            <p className="mb-3 text-sm font-bold uppercase tracking-[0.12em] text-ink/60">Dein LPR</p>
+            <h2 id="feedback-info-title" className="pr-8 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Deine Meinung zählt!
+            </h2>
+            <p id="feedback-info-description" className="mt-4 text-base leading-relaxed text-ink/80">
+              Du kannst uns jederzeit Kritik, Verbesserungsvorschläge und Wünsche mitteilen. Wir freuen uns auf dein Feedback!
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowFeedbackInfo(false)}
+              className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-ink px-5 py-3 text-sm font-bold text-note-paper transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+            >
+              Alles klar!
+            </button>
+          </section>
+        </div>
+      )}
       <BoardHeader title={data.settings.board_title} subtitle={data.settings.board_subtitle} />
       {data.settings.announcement && (
         <p className="mt-4 rounded-xl bg-note-yellow px-5 py-3 text-sm font-semibold text-ink shadow-md">
