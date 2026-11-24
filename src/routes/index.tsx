@@ -106,15 +106,17 @@ function Index() {
               <button
                 type="button"
                 onClick={() => setShowFeedbackInfo(false)}
-                className="inline-flex flex-1 items-center justify-center rounded-sm border border-ink/35 bg-note-paper/70 px-5 py-3 text-sm font-bold text-ink transition-colors hover:bg-note-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+                className="note tilt-3 relative inline-flex flex-1 items-center justify-center rounded-sm bg-note-paper px-5 pb-3 pt-7 font-hand text-xl text-ink shadow-md transition-transform hover:-translate-y-1 hover:rotate-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
               >
+                <span className="pin" aria-hidden="true" />
                 Jetzt nicht
               </button>
               <button
                 type="button"
                 onClick={continueToFeedback}
-                className="inline-flex flex-1 items-center justify-center rounded-sm bg-ink px-5 py-3 text-sm font-bold text-note-paper transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+                className="note relative inline-flex flex-1 items-center justify-center rounded-sm bg-note-yellow px-5 pb-3 pt-7 font-hand text-xl text-ink shadow-md transition-transform hover:-translate-y-1 hover:rotate-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
               >
+                <span className="pin" aria-hidden="true" />
                 Alles klar!
               </button>
             </div>
