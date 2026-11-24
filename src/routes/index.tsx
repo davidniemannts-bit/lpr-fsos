@@ -85,6 +85,7 @@ function Index() {
             aria-labelledby="feedback-info-title"
             aria-describedby="feedback-info-description"
             className="note tilt-3 relative w-full max-w-md rounded-sm bg-note-yellow px-6 pb-7 pt-9 text-ink shadow-2xl sm:px-8 sm:pb-8"
+            style={{ backgroundImage: "repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(80, 105, 125, 0.16) 28px)" }}
           >
             <span className="pin" aria-hidden="true" />
             <button
@@ -106,7 +107,7 @@ function Index() {
               <button
                 type="button"
                 onClick={() => setShowFeedbackInfo(false)}
-                className="note tilt-3 relative inline-flex flex-1 items-center justify-center rounded-sm bg-note-paper px-5 pb-3 pt-7 font-hand text-xl text-ink shadow-md transition-transform hover:-translate-y-1 hover:rotate-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+                className="note tilt-3 relative inline-flex flex-1 items-center justify-center rounded-sm bg-blue-200 px-5 pb-3 pt-7 font-hand text-xl text-ink shadow-md transition-transform hover:-translate-y-1 hover:rotate-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
               >
                 <span className="pin" aria-hidden="true" />
                 Jetzt nicht
@@ -114,7 +115,7 @@ function Index() {
               <button
                 type="button"
                 onClick={continueToFeedback}
-                className="note relative inline-flex flex-1 items-center justify-center rounded-sm bg-note-yellow px-5 pb-3 pt-7 font-hand text-xl text-ink shadow-md transition-transform hover:-translate-y-1 hover:rotate-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+                className="note relative inline-flex flex-1 items-center justify-center rounded-sm bg-green-200 px-5 pb-3 pt-7 font-hand text-xl text-ink shadow-md transition-transform hover:-translate-y-1 hover:rotate-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
               >
                 <span className="pin" aria-hidden="true" />
                 Alles klar!
