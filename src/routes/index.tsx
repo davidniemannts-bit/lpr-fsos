@@ -47,7 +47,7 @@ function Index() {
   const [showFeedbackInfo, setShowFeedbackInfo] = useState(false);
 
   useEffect(() => {
-    const storageKey = "lpr-feedback-info-seen-v3";
+    const storageKey = "lpr-feedback-info-seen-v4";
     try {
       if (!window.localStorage.getItem(storageKey)) {
         window.localStorage.setItem(storageKey, "true");
