@@ -58,6 +58,12 @@ function Index() {
       setShowFeedbackInfo(true);
     }
   }, []);
+  const continueToFeedback = () => {
+    setShowFeedbackInfo(false);
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+    });
+  };
   const [editing, setEditing] = useState<{ open: boolean; item?: Post | undefined; key: number }>({ open: false, key: 0 });
   const openEditor = (item?: Post) => setEditing((s) => ({ open: true, item, key: s.key + 1 }));
 
@@ -78,8 +84,9 @@ function Index() {
             aria-modal="true"
             aria-labelledby="feedback-info-title"
             aria-describedby="feedback-info-description"
-            className="relative w-full max-w-md rounded-2xl border border-ink/10 bg-note-paper p-6 text-ink shadow-2xl sm:p-8"
+            className="note tilt-3 relative w-full max-w-md rounded-sm bg-note-yellow px-6 pb-7 pt-9 text-ink shadow-2xl sm:px-8 sm:pb-8"
           >
+            <span className="pin" aria-hidden="true" />
             <button
               type="button"
               onClick={() => setShowFeedbackInfo(false)}
@@ -88,20 +95,29 @@ function Index() {
             >
               <X className="size-5" />
             </button>
-            <p className="mb-3 text-sm font-bold uppercase tracking-[0.12em] text-ink/60">Dein LPR</p>
-            <h2 id="feedback-info-title" className="pr-8 text-2xl font-extrabold tracking-tight sm:text-3xl">
+            <p className="mb-2 font-hand text-2xl text-pin">Dein LPR</p>
+            <h2 id="feedback-info-title" className="pr-8 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
               Deine Meinung zählt!
             </h2>
-            <p id="feedback-info-description" className="mt-4 text-base leading-relaxed text-ink/80">
+            <p id="feedback-info-description" className="mt-4 text-base leading-relaxed text-ink/85">
               Du kannst uns jederzeit Kritik, Verbesserungsvorschläge und Wünsche mitteilen. Wir freuen uns auf dein Feedback!
             </p>
-            <button
-              type="button"
-              onClick={() => setShowFeedbackInfo(false)}
-              className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-ink px-5 py-3 text-sm font-bold text-note-paper transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
-            >
-              Alles klar!
-            </button>
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => setShowFeedbackInfo(false)}
+                className="inline-flex flex-1 items-center justify-center rounded-sm border border-ink/35 bg-note-paper/70 px-5 py-3 text-sm font-bold text-ink transition-colors hover:bg-note-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+              >
+                Jetzt nicht
+              </button>
+              <button
+                type="button"
+                onClick={continueToFeedback}
+                className="inline-flex flex-1 items-center justify-center rounded-sm bg-ink px-5 py-3 text-sm font-bold text-note-paper transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+              >
+                Alles klar!
+              </button>
+            </div>
           </section>
         </div>
       )}
