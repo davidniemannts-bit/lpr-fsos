@@ -4,6 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Plus, X } from "lucide-react";
 import { boardQuery, CATEGORIES, type Category, type Post } from "@/lib/board";
 import { useAuth } from "@/lib/auth";
+import { supabase } from "@/integrations/supabase/client";
 import { BoardHeader } from "@/components/board/BoardHeader";
 import { PinnedNote, StickyNote } from "@/components/board/StickyNote";
 import { EventsCard } from "@/components/board/EventsCard";
@@ -51,12 +52,20 @@ function Index() {
 
     // Konto und Berechtigungen müssen vollständig geprüft sein, bevor der Hinweis erscheint.
     const storageKey = user ? `lpr-feedback-info-seen:${user.id}` : null;
-    if (storageKey && window.localStorage.getItem(storageKey) === "1") return;
+    const alreadySeen = Boolean(
+      user &&
+        (user.user_metadata?.feedback_info_seen === true ||
+          (storageKey && window.localStorage.getItem(storageKey) === "1")),
+    );
+    if (alreadySeen) return;
 
     const timeout = window.setTimeout(() => {
       setShowFeedbackInfo(true);
-      // Für angemeldete Personen wird der Hinweis pro Konto nur einmal angezeigt.
-      if (storageKey) window.localStorage.setItem(storageKey, "1");
+      // Im Konto speichern, damit der Hinweis auch auf anderen Geräten nur einmal erscheint.
+      if (storageKey) {
+        window.localStorage.setItem(storageKey, "1");
+        void supabase.auth.updateUser({ data: { feedback_info_seen: true } });
+      }
     }, 5000);
 
     return () => window.clearTimeout(timeout);
