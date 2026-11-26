@@ -82,7 +82,9 @@ let _supabase: ReturnType<typeof createSupabaseClient> | undefined;
 export const supabase = new Proxy({} as ReturnType<typeof createSupabaseClient>, {
   get(_, prop, receiver) {
     if (!_supabase) _supabase = createSupabaseClient();
-    return Reflect.get(_supabase, prop, receiver);
+    // Supabase client properties use `this` internally. Passing the outer Proxy as
+    // receiver re-enters this trap recursively and crashes the entire React tree.
+    return Reflect.get(_supabase, prop, _supabase);
   },
 });
 
