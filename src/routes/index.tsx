@@ -44,20 +44,8 @@ function Index() {
   const viewer = { userId: user?.id ?? null, isAdmin, isBanned };
   const mayManage = (p: Post) => canManagePost(viewer, p);
   const [filter, setFilter] = useState<Filter>("alle");
-  const [showFeedbackInfo, setShowFeedbackInfo] = useState(false);
-
-  useEffect(() => {
-    const storageKey = "lpr-feedback-info-seen-v4";
-    try {
-      if (!window.localStorage.getItem(storageKey)) {
-        window.localStorage.setItem(storageKey, "true");
-        setShowFeedbackInfo(true);
-      }
-    } catch {
-      // If browser storage is unavailable, still show the information this visit.
-      setShowFeedbackInfo(true);
-    }
-  }, []);
+  // Show the information dialog on every fresh page opening, regardless of login state.
+  const [showFeedbackInfo, setShowFeedbackInfo] = useState(true);
   const continueToFeedback = () => {
     setShowFeedbackInfo(false);
     window.requestAnimationFrame(() => {
