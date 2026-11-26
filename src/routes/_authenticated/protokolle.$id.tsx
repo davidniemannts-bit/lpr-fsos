@@ -53,11 +53,28 @@ function ProtocolPage() {
   const { data, isLoading } = useQuery(protocolQuery(id));
 
   return (
-    <main className="mx-auto max-w-5xl px-3 py-4 sm:px-6 sm:py-8">
+    <main className="protocol-page mx-auto max-w-5xl px-3 py-4 sm:px-6 sm:py-8">
+      <style>{`
+        @media print {
+          @page { size: A4; margin: 12mm; }
+          html, body { background: #fff !important; color: #111 !important; }
+          body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          .protocol-page { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+          .protocol-board { margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: #fff !important; }
+          .protocol-content { margin-top: 0 !important; gap: 12px !important; }
+          .protocol-content .note { break-inside: avoid; page-break-inside: avoid; box-shadow: none !important; transform: none !important; border: 1px solid #d5d5d0 !important; }
+          .protocol-content .pin, .protocol-content .tape, .export-hide, .print\\:hidden { display: none !important; }
+          .protocol-content input, .protocol-content textarea { border: 0 !important; box-shadow: none !important; outline: 0 !important; background: transparent !important; color: #111 !important; padding-left: 0 !important; }
+          .protocol-content input { font: inherit !important; }
+          .protocol-content textarea { resize: none !important; }
+          .protocol-content .bg-note-paper, .protocol-content .bg-note-yellow, .protocol-content .bg-note-pink, .protocol-content .bg-note-green { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          .protocol-content * { overflow-wrap: anywhere; }
+        }
+      `}</style>
       <div className="print:hidden">
         <BoardHeader />
       </div>
-      <div className="board-frame mt-5 px-4 pb-10 pt-8 sm:px-8 print:bg-none print:p-0">
+      <div className="board-frame protocol-board mt-5 px-4 pb-10 pt-8 sm:px-8 print:bg-none print:p-0">
         <Link
           to="/protokolle"
           className="inline-flex items-center gap-1 rounded-full bg-note-paper px-3 py-1 text-sm font-bold text-ink shadow-sm print:hidden"
@@ -78,6 +95,53 @@ function ProtocolPage() {
 
 type SaveState = "saved" | "dirty" | "saving" | "error";
 
+function xmlEscape(value: string) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&apos;");
+}
+
+function protocolSvg(protocol: Protocol) {
+  const width = 1240;
+  const margin = 72;
+  const contentWidth = width - margin * 2;
+  const elements: string[] = [];
+  let y = 100;
+  const text = (value: string, x: number, top: number, size = 28, weight = 400, color = "#20251f") => {
+    const lines = (value || "–").split("\n").flatMap((line) => {
+      const words = line.split(/\s+/);
+      const result: string[] = [];
+      let current = "";
+      for (const word of words) {
+        const next = current ? current + " " + word : word;
+        if (next.length > 78 && current) { result.push(current); current = word; } else current = next;
+      }
+      result.push(current);
+      return result;
+    });
+    lines.forEach((line, index) => elements.push("<text x=\"" + x + "\" y=\"" + (top + index * (size * 1.45)) + "\" font-family=\"Arial, sans-serif\" font-size=\"" + size + "\" font-weight=\"" + weight + "\" fill=\"" + color + "\">" + xmlEscape(line) + "</text>"));
+    return lines.length * size * 1.45;
+  };
+  const panel = (title: string, color: string, rows: string[]) => {
+    const start = y;
+    y += 54;
+    elements.push("<rect x=\"" + margin + "\" y=\"" + start + "\" width=\"" + contentWidth + "\" height=\"" + (Math.max(150, rows.reduce((n, row) => n + (Math.ceil(Math.max(1, row.length) / 78) * 42) + 18, 0) + 92)) + "\" rx=\"12\" fill=\"" + color + "\" />");
+    text(title, margin + 34, y + 8, 34, 700);
+    y += 66;
+    for (const row of rows) { y += text(row, margin + 38, y, 25, 400) + 12; }
+    y = Math.max(y + 34, start + 180);
+  };
+  elements.push("<rect width=\"100%\" height=\"100%\" fill=\"#f7f7f2\" />");
+  text("LPR · FRIEDENSSCHULE OSNABRÜCK", margin, y, 20, 700, "#52604f");
+  y += 58;
+  y += text(protocol.title || "LPR-Sitzung", margin, y, 48, 700) + 12;
+  text("Sitzung am " + formatMeetingDate(protocol.meeting_date), margin, y, 24, 400, "#59645a");
+  y += 70;
+  panel("Rollen", "#f4e9b9", PROTOCOL_ROLES.map((role) => role.label + ": " + (protocol.roles[role.key] || "–")));
+  panel("Abwesende", "#f4dce0", [protocol.absent.length ? protocol.absent.join(", ") : "Keine eingetragen"]);
+  panel("Themen", "#dcebd8", protocol.topics.length ? protocol.topics.map((topic) => (topic.done ? "✓ " : "○ ") + topic.text + (topic.done ? " (erledigt)" : " (offen)")) : ["Noch keine Themen"]);
+  panel("Notizen", "#ffffff", [protocol.notes || "Keine Notizen"]);
+  const height = y + 60;
+  return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + width + "\" height=\"" + height + "\" viewBox=\"0 0 " + width + " " + height + "\">" + elements.join("") + "</svg>";
+}
 function ProtocolEditor({ initial }: { initial: Protocol }) {
   const { canEdit } = useAuth();
   const queryClient = useQueryClient();
@@ -87,6 +151,7 @@ function ProtocolEditor({ initial }: { initial: Protocol }) {
 
   const [p, setP] = useState<Protocol>(initial);
   const [status, setStatus] = useState<SaveState>("saved");
+  const [exportingPng, setExportingPng] = useState(false);
   const pending = useRef<Protocol | null>(null);
   const first = useRef(true);
 
@@ -156,7 +221,7 @@ function ProtocolEditor({ initial }: { initial: Protocol }) {
   const openTopics = p.topics.filter((t) => !t.done).length;
 
   return (
-    <div className="mt-6 space-y-8">
+    <div className="protocol-content mt-6 space-y-8">
       <datalist id="lpr-members">
         {memberNames.map((n) => (
           <option key={n} value={n} />
@@ -198,10 +263,67 @@ function ProtocolEditor({ initial }: { initial: Protocol }) {
               )}
             </div>
           </div>
-          <div className="flex items-center gap-2 print:hidden">
+          <div className="flex flex-wrap items-center gap-2 print:hidden export-hide">
             {!ro && <SaveBadge status={status} />}
             <Button type="button" variant="outline" size="sm" onClick={() => window.print()}>
-              <Printer /> Drucken
+              <Printer /> Als PDF speichern
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={exportingPng}
+              onClick={async () => {
+                setExportingPng(true);
+                try {
+                  const svg = protocolSvg(p);
+                  const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+                  const url = URL.createObjectURL(blob);
+                  const image = new Image();
+                  image.onload = () => {
+                    try {
+                      const canvas = document.createElement("canvas");
+                      canvas.width = image.width * 2;
+                      canvas.height = image.height * 2;
+                      const context = canvas.getContext("2d");
+                      if (!context) throw new Error("Canvas ist nicht verfügbar.");
+                      context.scale(2, 2);
+                      context.drawImage(image, 0, 0);
+                      URL.revokeObjectURL(url);
+                      canvas.toBlob((png) => {
+                        if (!png) {
+                          toast.error("PNG konnte nicht erstellt werden.");
+                          setExportingPng(false);
+                          return;
+                        }
+                        const downloadUrl = URL.createObjectURL(png);
+                        const link = document.createElement("a");
+                        link.href = downloadUrl;
+                        link.download = "lpr-protokoll-" + p.meeting_date + ".png";
+                        link.click();
+                        URL.revokeObjectURL(downloadUrl);
+                        toast.success("PNG wurde exportiert.");
+                        setExportingPng(false);
+                      }, "image/png");
+                    } catch (error) {
+                      URL.revokeObjectURL(url);
+                      toast.error("PNG-Export fehlgeschlagen", { description: error instanceof Error ? error.message : "Unbekannter Fehler" });
+                      setExportingPng(false);
+                    }
+                  };
+                  image.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    toast.error("PNG konnte nicht gerendert werden.");
+                    setExportingPng(false);
+                  };
+                  image.src = url;
+                } catch (error) {
+                  toast.error("PNG-Export fehlgeschlagen", { description: error instanceof Error ? error.message : "Unbekannter Fehler" });
+                  setExportingPng(false);
+                }
+              }}
+            >
+              {exportingPng ? "PNG wird erstellt …" : "Als PNG exportieren"}
             </Button>
           </div>
         </div>
