@@ -220,6 +220,6 @@ function Index() {
           onOpenChange={(o) => setEditing((s) => ({ ...s, open: o }))}
         />
       )}
-   main>
+    </main>
   );
 }
