@@ -50,7 +50,7 @@ function Index() {
   useEffect(() => {
     if (!ready) return;
 
-    // Konto und Berechtigungen müssen vollständig geprüft sein, bevor der Hinweis erscheint.
+    // Den Hinweis direkt nach Abschluss der Anmeldung-/Berechtigungsprüfung anzeigen.
     const storageKey = user ? `lpr-feedback-info-seen:${user.id}` : null;
     const alreadySeen = Boolean(
       user &&
@@ -59,16 +59,13 @@ function Index() {
     );
     if (alreadySeen) return;
 
-    const timeout = window.setTimeout(() => {
-      setShowFeedbackInfo(true);
-      // Im Konto speichern, damit der Hinweis auch auf anderen Geräten nur einmal erscheint.
-      if (storageKey) {
-        window.localStorage.setItem(storageKey, "1");
-        void supabase.auth.updateUser({ data: { feedback_info_seen: true } });
-      }
-    }, 5000);
+    setShowFeedbackInfo(true);
 
-    return () => window.clearTimeout(timeout);
+    // Für angemeldete Personen kontoübergreifend speichern.
+    if (storageKey) {
+      window.localStorage.setItem(storageKey, "1");
+      void supabase.auth.updateUser({ data: { feedback_info_seen: true } });
+    }
   }, [ready, user?.id]);
 
   const continueToFeedback = () => {
