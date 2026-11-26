@@ -11,7 +11,7 @@ export const PROTOCOL_ROLES = [
 export type RoleKey = (typeof PROTOCOL_ROLES)[number]["key"];
 export type Roles = Record<RoleKey, string>;
 
-export type Topic = { id: string; text: string; done: boolean };
+export type Topic = { id: string; text: string; done: boolean; description: string };
 
 export type Protocol = {
   id: string;
@@ -51,7 +51,7 @@ export function parseProtocol(row: Row): Protocol {
         if (!t || typeof t !== "object" || Array.isArray(t)) return [];
         const o = t as Record<string, unknown>;
         if (typeof o["text"] !== "string") return [];
-        return [{ id: typeof o["id"] === "string" ? o["id"] : crypto.randomUUID(), text: o["text"], done: o["done"] === true }];
+        return [{ id: typeof o["id"] === "string" ? o["id"] : crypto.randomUUID(), text: o["text"], done: o["done"] === true, description: typeof o["description"] === "string" ? o["description"] : "" }];
       })
     : [];
   return { ...row, roles, topics, absent: row.absent ?? [] };
@@ -61,7 +61,7 @@ export function parseProtocol(row: Row): Protocol {
 export function addTopic(topics: Topic[], text: string, id: string = crypto.randomUUID()): Topic[] {
   const t = text.trim();
   if (!t) return topics;
-  return [...topics, { id, text: t, done: false }];
+  return [...topics, { id, text: t, done: false, description: "" }];
 }
 
 export function toggleTopic(topics: Topic[], id: string): Topic[] {
