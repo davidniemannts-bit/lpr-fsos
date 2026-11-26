@@ -137,7 +137,7 @@ function protocolSvg(protocol: Protocol) {
   y += 70;
   panel("Rollen", "#f4e9b9", PROTOCOL_ROLES.map((role) => role.label + ": " + (protocol.roles[role.key] || "–")));
   panel("Abwesende", "#f4dce0", [protocol.absent.length ? protocol.absent.join(", ") : "Keine eingetragen"]);
-  panel("Themen", "#dcebd8", protocol.topics.length ? protocol.topics.map((topic) => (topic.done ? "✓ " : "○ ") + topic.text + (topic.done ? " (erledigt)" : " (offen)") + (topic.description ? "\\n" + topic.description : "")) : ["Noch keine Themen"]);
+  panel("Themen", "#dcebd8", protocol.topics.length ? protocol.topics.map((topic) => (topic.done ? "✓ " : "○ ") + topic.text + (topic.done ? " (erledigt)" : " (offen)") + (topic.description ? "\n" + topic.description : "")) : ["Noch keine Themen"]);
   panel("Notizen", "#ffffff", [protocol.notes || "Keine Notizen"]);
   const height = y + 60;
   return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + width + "\" height=\"" + height + "\" viewBox=\"0 0 " + width + " " + height + "\">" + elements.join("") + "</svg>";
