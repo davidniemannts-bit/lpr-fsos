@@ -137,7 +137,7 @@ function protocolSvg(protocol: Protocol) {
   y += 70;
   panel("Rollen", "#f4e9b9", PROTOCOL_ROLES.map((role) => role.label + ": " + (protocol.roles[role.key] || "–")));
   panel("Abwesende", "#f4dce0", [protocol.absent.length ? protocol.absent.join(", ") : "Keine eingetragen"]);
-  panel("Themen", "#dcebd8", protocol.topics.length ? protocol.topics.map((topic) => (topic.done ? "✓ " : "○ ") + topic.text + (topic.done ? " (erledigt)" : " (offen)")) : ["Noch keine Themen"]);
+  panel("Themen", "#dcebd8", protocol.topics.length ? protocol.topics.map((topic) => (topic.done ? "✓ " : "○ ") + topic.text + (topic.done ? " (erledigt)" : " (offen)") + (topic.description ? "\\n" + topic.description : "")) : ["Noch keine Themen"]);
   panel("Notizen", "#ffffff", [protocol.notes || "Keine Notizen"]);
   const height = y + 60;
   return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + width + "\" height=\"" + height + "\" viewBox=\"0 0 " + width + " " + height + "\">" + elements.join("") + "</svg>";
@@ -374,43 +374,59 @@ function ProtocolEditor({ initial }: { initial: Protocol }) {
             {p.topics.length === 0 ? "Noch keine Themen" : `${openTopics} offen · ${p.topics.length - openTopics} erledigt`}
           </span>
         </div>
-        <ul className="mt-4 space-y-2">
+        <div className="mt-4 space-y-4">
           {p.topics.map((t) => (
-            <li key={t.id} className="flex items-center gap-3 rounded-md bg-note-paper/70 px-3 py-2">
-              <Checkbox
-                aria-label={`${t.text} abhaken`}
-                checked={t.done}
-                disabled={ro}
-                onCheckedChange={() => set({ topics: toggleTopic(p.topics, t.id) })}
-              />
+            <article key={t.id} className="overflow-hidden rounded-lg border border-ink/15 bg-note-paper/70">
+              <div className="flex min-w-0 items-center gap-3 bg-ink/5 px-3 py-3">
+                <Checkbox
+                  aria-label={`${t.text} abhaken`}
+                  checked={t.done}
+                  disabled={ro}
+                  onCheckedChange={() => set({ topics: toggleTopic(p.topics, t.id) })}
+                />
+                {ro ? (
+                  <h3 className={cn("min-w-0 flex-1 font-bold", t.done && "text-ink-soft line-through")}>{t.text}</h3>
+                ) : (
+                  <input
+                    aria-label="Thema"
+                    value={t.text}
+                    onChange={(e) =>
+                      set({ topics: p.topics.map((x) => (x.id === t.id ? { ...x, text: e.target.value } : x)) })
+                    }
+                    className={cn(
+                      "min-w-0 flex-1 rounded bg-transparent px-1 font-bold outline-none ring-ring focus-visible:ring-2",
+                      t.done && "text-ink-soft line-through",
+                    )}
+                  />
+                )}
+                {!ro && (
+                  <button
+                    type="button"
+                    aria-label="Thema entfernen"
+                    onClick={() => set({ topics: p.topics.filter((x) => x.id !== t.id) })}
+                    className="rounded-full p-1 text-ink-soft hover:bg-secondary hover:text-destructive print:hidden"
+                  >
+                    <X className="size-4" />
+                  </button>
+                )}
+              </div>
               {ro ? (
-                <span className={cn("flex-1", t.done && "text-ink-soft line-through")}>{t.text}</span>
+                <p className="min-h-12 whitespace-pre-wrap px-4 py-3 text-sm">{t.description || "Keine Beschreibung eingetragen."}</p>
               ) : (
-                <input
-                  aria-label="Thema"
-                  value={t.text}
+                <Textarea
+                  aria-label={`Beschreibung zu ${t.text || "Thema"}`}
+                  rows={3}
+                  value={t.description}
                   onChange={(e) =>
-                    set({ topics: p.topics.map((x) => (x.id === t.id ? { ...x, text: e.target.value } : x)) })
+                    set({ topics: p.topics.map((x) => (x.id === t.id ? { ...x, description: e.target.value } : x)) })
                   }
-                  className={cn(
-                    "min-w-0 flex-1 rounded bg-transparent px-1 outline-none ring-ring focus-visible:ring-2",
-                    t.done && "text-ink-soft line-through",
-                  )}
+                  placeholder="Beschreibung, Gesprächsverlauf und Ergebnisse zu diesem Thema …"
+                  className="min-h-20 resize-y rounded-none border-0 bg-transparent shadow-none focus-visible:ring-2 focus-visible:ring-inset"
                 />
               )}
-              {!ro && (
-                <button
-                  type="button"
-                  aria-label="Thema entfernen"
-                  onClick={() => set({ topics: p.topics.filter((x) => x.id !== t.id) })}
-                  className="rounded-full p-1 text-ink-soft hover:bg-secondary hover:text-destructive print:hidden"
-                >
-                  <X className="size-4" />
-                </button>
-              )}
-            </li>
+            </article>
           ))}
-        </ul>
+        </div>
         {!ro && <AddRow placeholder="Neues Thema …" label="Thema hinzufügen" onAdd={(text) => set({ topics: addTopic(p.topics, text) })} />}
       </section>
 
