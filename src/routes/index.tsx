@@ -39,13 +39,29 @@ type Filter = "alle" | Category;
 
 function Index() {
   const { data } = useSuspenseQuery(boardQuery);
-  const { user, canEdit, canPost, isAdmin, isBanned } = useAuth();
+  const { user, canEdit, canPost, isAdmin, isBanned, ready } = useAuth();
   const editable = Boolean(user && canEdit);
   const viewer = { userId: user?.id ?? null, isAdmin, isBanned };
   const mayManage = (p: Post) => canManagePost(viewer, p);
   const [filter, setFilter] = useState<Filter>("alle");
-  // Show the information dialog on every fresh page opening, regardless of login state.
-  const [showFeedbackInfo, setShowFeedbackInfo] = useState(true);
+  const [showFeedbackInfo, setShowFeedbackInfo] = useState(false);
+
+  useEffect(() => {
+    if (!ready) return;
+
+    // Konto und Berechtigungen müssen vollständig geprüft sein, bevor der Hinweis erscheint.
+    const storageKey = user ? `lpr-feedback-info-seen:${user.id}` : null;
+    if (storageKey && window.localStorage.getItem(storageKey) === "1") return;
+
+    const timeout = window.setTimeout(() => {
+      setShowFeedbackInfo(true);
+      // Für angemeldete Personen wird der Hinweis pro Konto nur einmal angezeigt.
+      if (storageKey) window.localStorage.setItem(storageKey, "1");
+    }, 5000);
+
+    return () => window.clearTimeout(timeout);
+  }, [ready, user?.id]);
+
   const continueToFeedback = () => {
     setShowFeedbackInfo(false);
     window.requestAnimationFrame(() => {
@@ -204,6 +220,6 @@ function Index() {
           onOpenChange={(o) => setEditing((s) => ({ ...s, open: o }))}
         />
       )}
-    </main>
+   main>
   );
 }
