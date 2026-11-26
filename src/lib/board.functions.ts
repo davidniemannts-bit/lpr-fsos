@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { SUPABASE_PUBLISHABLE_KEY_FALLBACK, SUPABASE_URL_FALLBACK } from "@/integrations/supabase/config";
 
 const DEFAULT_SETTINGS = {
   board_title: "Schwarzes Brett",
@@ -12,8 +13,9 @@ const DEFAULT_SETTINGS = {
 
 // Öffentliche Leseabfrage fürs Brett: nur Daten, die ohnehin für alle sichtbar sind.
 export const getBoard = createServerFn({ method: "GET" }).handler(async () => {
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-  const sb = createClient<Database>(process.env["SUPABASE_URL"]!, key, {
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || SUPABASE_PUBLISHABLE_KEY_FALLBACK;
+  const url = process.env["SUPABASE_URL"] || SUPABASE_URL_FALLBACK;
+  const sb = createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, storage: undefined },
     global: {
       fetch: (input, init) => {
