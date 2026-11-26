@@ -35,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     async function load(u: User | null) {
       if (!active) return;
+      setReady(false);
       setUser(u);
       if (u) {
         const args = { _user_id: u.id };
