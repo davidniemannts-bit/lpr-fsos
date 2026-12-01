@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Bird, ClipboardList, Inbox, LogOut, ShieldCheck } from "lucide-react";
+import { Bird, ClipboardList, Inbox, LogOut, ShieldCheck, MessageCircle } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 
@@ -10,7 +10,7 @@ export function BoardHeader({
   title?: string | undefined;
   subtitle?: string | undefined;
 }) {
-  const { user, isAdmin, signOut } = useAuth();
+  const { user, isAdmin, isLpr, signOut } = useAuth();
   const name =
     (user?.user_metadata?.["display_name"] as string | undefined) ??
     (user?.user_metadata?.["username"] as string | undefined);
@@ -31,7 +31,7 @@ export function BoardHeader({
           <span className="mr-1 w-full text-sm opacity-85 sm:w-auto">
             Hallo {name}!{isAdmin && " · Admin"}
           </span>
-          {isAdmin && (
+          {isLpr && (\n            <Button asChild variant="secondary" size="sm">\n              <Link to="/nachrichten">\n                <MessageCircle /> Nachrichten\n              </Link>\n            </Button>\n          )}\n          {isAdmin && (
             <>
               <Button asChild variant="secondary" size="sm">
                 <Link to="/admin">
