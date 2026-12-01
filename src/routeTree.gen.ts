@@ -66,7 +66,6 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/kasten': typeof AuthenticatedKastenRoute
   '/nachrichten': typeof AuthenticatedNachrichtenRoute
-  '/nachrichten': typeof AuthenticatedNachrichtenRoute
   '/protokolle/$id': typeof AuthenticatedProtokolleIdRoute
   '/protokolle/': typeof AuthenticatedProtokolleIndexRoute
 }
@@ -75,6 +74,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/kasten': typeof AuthenticatedKastenRoute
+  '/nachrichten': typeof AuthenticatedNachrichtenRoute
   '/protokolle/$id': typeof AuthenticatedProtokolleIdRoute
   '/protokolle': typeof AuthenticatedProtokolleIndexRoute
 }
@@ -92,9 +92,9 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/admin' | '/kasten' | '/protokolle/$id' | '/protokolle/'
+    '/' | '/auth' | '/admin' | '/kasten' | '/nachrichten' | '/protokolle/$id' | '/protokolle/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/admin' | '/kasten' | '/protokolle/$id' | '/protokolle'
+  to: '/' | '/auth' | '/admin' | '/kasten' | '/nachrichten' | '/protokolle/$id' | '/protokolle'
   id:
     | '__root__'
     | '/'
