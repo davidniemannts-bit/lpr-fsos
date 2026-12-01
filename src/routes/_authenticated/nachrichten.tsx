@@ -34,9 +34,9 @@ function MessagesPage() {
     queryKey: ["internal-directory"],
     enabled: Boolean(user && isLpr),
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("id, username, display_name").eq("lpr_confirmed", true).order("display_name");
+      const { data, error } = await (supabase as any).rpc("get_internal_directory");
       if (error) throw error;
-      return (data ?? []) as Profile[];
+      return (data ?? []).map((p: any) => ({ id: p.user_id, username: p.username, display_name: p.display_name })) as Profile[];
     },
   });
   const myAddress = useMemo(() => {
