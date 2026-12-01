@@ -31,7 +31,14 @@ export function BoardHeader({
           <span className="mr-1 w-full text-sm opacity-85 sm:w-auto">
             Hallo {name}!{isAdmin && " · Admin"}
           </span>
-          {isLpr && (\n            <Button asChild variant="secondary" size="sm">\n              <Link to="/nachrichten">\n                <MessageCircle /> Nachrichten\n              </Link>\n            </Button>\n          )}\n          {isAdmin && (
+          {isLpr && (
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/nachrichten">
+                <MessageCircle /> Nachrichten
+              </Link>
+            </Button>
+          )}
+          {isAdmin && (
             <>
               <Button asChild variant="secondary" size="sm">
                 <Link to="/admin">
