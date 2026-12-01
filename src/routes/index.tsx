@@ -125,7 +125,7 @@ function Index() {
               <button
                 type="button"
                 onClick={continueToFeedback}
-                className="note relative inline-flex flex-1 items-center justify-center rounded-sm bg-green-200 px-5 pb-3 pt-7 font-hand text-xl text-ink shadow-md transition-transform hover:-translate-y-1 hover:rotate-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+                className="note relative inline-flex flex-1 items-center justify-center whitespace-nowrap rounded-sm bg-green-200 px-4 pb-3 pt-7 font-hand text-lg text-ink shadow-md transition-transform hover:-translate-y-1 hover:rotate-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
               >
                 <span className="pin" aria-hidden="true" />
                 Jetzt Stimme abgeben →
