@@ -111,7 +111,7 @@ function MessagesPage() {
             {inbox.data?.map(m => {
               const incoming = m.recipient_id === user.id;
               const other = people.data?.find(p => p.id === (incoming ? m.sender_id : m.recipient_id));
-              return <article key={m.id} onMouseEnter={() => void markRead(m)} className={cn("rounded-lg border bg-card p-4 text-card-foreground shadow-sm", incoming && !m.read_at && "border-primary")}>
+              return <article key={m.id} onMouseEnter={() => void markRead(m)} onClick={() => void markRead(m)} className={cn("rounded-lg border bg-card p-4 text-card-foreground shadow-sm", incoming && !m.read_at && "border-primary")}>
                 <div className="flex items-start justify-between gap-2"><strong>{incoming ? "Von" : "An"}: {other?.display_name ?? "LPR-Mitglied"}</strong><time className="text-xs text-muted-foreground">{new Date(m.created_at).toLocaleString("de-DE")}</time></div>
                 {m.subject && <h2 className="mt-2 font-semibold">{m.subject}</h2>}
                 <p className="mt-2 whitespace-pre-wrap text-sm">{m.body}</p>
@@ -136,7 +136,7 @@ function MessagesPage() {
         <p className="text-sm text-muted-foreground">Gemeinsamer interner Chat für Admins und Redaktion.</p>
         <div className="mt-4 max-h-[55vh] space-y-3 overflow-y-auto rounded-xl border bg-card p-4">
           {staff.data?.map(m => <article key={m.id} className={cn("max-w-[85%] rounded-xl p-3", m.sender_id === user.id ? "ml-auto bg-primary text-primary-foreground" : "bg-muted")}>
-            <p className="whitespace-pre-wrap text-sm">{m.body}</p><time className="mt-1 block text-right text-[11px] opacity-70">{new Date(m.created_at).toLocaleString("de-DE")}</time>
+            <p className="mb-1 text-xs font-semibold opacity-75">{people.data?.find(p => p.id === m.sender_id)?.display_name ?? "Mitarbeitende"}</p><p className="whitespace-pre-wrap text-sm">{m.body}</p><time className="mt-1 block text-right text-[11px] opacity-70">{new Date(m.created_at).toLocaleString("de-DE")}</time>
           </article>)}
           {!staff.data?.length && <p className="text-center text-sm text-muted-foreground">Noch keine Chat-Nachrichten.</p>}
         </div>
