@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Plus, X } from "lucide-react";
+import { Plus, X, ListChecks } from "lucide-react";
 import { boardQuery, CATEGORIES, type Category, type Post } from "@/lib/board";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,6 +13,9 @@ import { IdeaBox } from "@/components/board/IdeaBox";
 import { PostEditor } from "@/components/board/editors";
 import { cn } from "@/lib/utils";
 import { canManagePost } from "@/lib/permissions";
+import { decodeSurvey } from "@/lib/surveys";
+import { SurveyEditor } from "@/components/board/SurveyEditor";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -75,7 +78,12 @@ function Index() {
     });
   };
   const [editing, setEditing] = useState<{ open: boolean; item?: Post | undefined; key: number }>({ open: false, key: 0 });
-  const openEditor = (item?: Post) => setEditing((s) => ({ open: true, item, key: s.key + 1 }));
+  const [surveyEditing, setSurveyEditing] = useState<{ open: boolean; item?: Post | undefined; key: number }>({ open: false, key: 0 });
+  const openSurvey = (item?: Post) => setSurveyEditing((s) => ({ open: true, item, key: s.key + 1 }));
+  const openEditor = (item?: Post) => {
+    if (item && decodeSurvey(item.body)) { openSurvey(item); return; }
+    setEditing((s) => ({ open: true, item, key: s.key + 1 }));
+  };
 
   const pinned = data.posts.filter((p) => p.pinned);
   const notes = data.posts.filter((p) => !p.pinned && (filter === "alle" || p.category === filter));
@@ -169,6 +177,9 @@ function Index() {
                 </button>
               ))}
               {user && canPost && (
+                <Button type="button" variant="secondary" size="sm" onClick={() => openSurvey()}><ListChecks /> Umfrage einbinden</Button>
+              )}
+              {user && canPost && (
                 <button
                   type="button"
                   onClick={() => openEditor()}
@@ -218,6 +229,14 @@ function Index() {
         <span />
       </footer>
 
+      {user && (
+        <SurveyEditor
+          key={`survey-${surveyEditing.key}`}
+          open={surveyEditing.open}
+          item={surveyEditing.item}
+          onOpenChange={(open) => setSurveyEditing((s) => ({ ...s, open }))}
+        />
+      )}
       {user && (
         <PostEditor
           key={editing.key}

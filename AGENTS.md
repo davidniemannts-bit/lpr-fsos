@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Store external survey attachments as versioned, schema-validated payloads in existing posts so their ownership and admin RLS rules remain authoritative; render only allowlisted HTTPS form URLs, never pasted HTML or scripts.
