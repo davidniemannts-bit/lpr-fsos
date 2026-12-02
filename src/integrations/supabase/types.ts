@@ -24,6 +24,7 @@ export type Database = {
           signup_open: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           announcement?: string
           board_subtitle?: string
@@ -53,6 +54,7 @@ export type Database = {
           message: string
           sender_name: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           done?: boolean
@@ -80,6 +82,7 @@ export type Database = {
           role_title: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           class_group?: string
           created_at?: string
@@ -102,6 +105,7 @@ export type Database = {
         Row: {
           username: string
         }
+        ComputedFields: never
         Insert: {
           username: string
         }
@@ -119,6 +123,7 @@ export type Database = {
           starts_at: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -137,6 +142,37 @@ export type Database = {
         }
         Relationships: []
       }
+      inbox_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          read_at: string | null
+          recipient_id: string
+          sender_id: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          recipient_id: string
+          sender_id: string
+          subject?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          recipient_id?: string
+          sender_id?: string
+          subject?: string
+        }
+        Relationships: []
+      }
       posts: {
         Row: {
           author_name: string
@@ -150,6 +186,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string
           body?: string
@@ -185,6 +222,7 @@ export type Database = {
           lpr_confirmed: boolean
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string
@@ -211,11 +249,12 @@ export type Database = {
           id: string
           meeting_date: string
           notes: string
-          roles: Json
+          roles: NonNullable<Json>
           title: string
-          topics: Json
+          topics: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           absent?: string[]
           created_at?: string
@@ -223,9 +262,9 @@ export type Database = {
           id?: string
           meeting_date?: string
           notes?: string
-          roles?: Json
+          roles?: NonNullable<Json>
           title?: string
-          topics?: Json
+          topics?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -235,10 +274,32 @@ export type Database = {
           id?: string
           meeting_date?: string
           notes?: string
-          roles?: Json
+          roles?: NonNullable<Json>
           title?: string
-          topics?: Json
+          topics?: NonNullable<Json>
           updated_at?: string
+        }
+        Relationships: []
+      }
+      staff_chat_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          sender_id?: string
         }
         Relationships: []
       }
@@ -249,6 +310,7 @@ export type Database = {
           reason: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           banned_by?: string | null
           created_at?: string
@@ -270,6 +332,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -286,13 +349,43 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      internal_directory: {
+        Row: {
+          display_name: string | null
+          internal_email: string | null
+          user_id: string | null
+          username: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          display_name?: string | null
+          internal_email?: never
+          user_id?: string | null
+          username?: string | null
+        }
+        Update: {
+          display_name?: string | null
+          internal_email?: never
+          user_id?: string | null
+          username?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
-      admin_candidates: { Args: never; Returns: string[] }
+      admin_candidates: { Args: Record<PropertyKey, never>; Returns: string[] }
       can_edit: { Args: { _user_id: string }; Returns: boolean }
       can_post: { Args: { _user_id: string }; Returns: boolean }
       confirm_admin: { Args: { _target: string }; Returns: undefined }
+      get_internal_directory: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          display_name: string
+          internal_email: string
+          user_id: string
+          username: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
