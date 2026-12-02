@@ -2,7 +2,9 @@ import { z } from "zod";
 
 export const SURVEY_PROVIDERS = { jotform: "Jotform", microsoft: "Microsoft Forms", google: "Google Forms" } as const;
 export type SurveyProvider = keyof typeof SURVEY_PROVIDERS;
-const PREFIX = "LPR_SURVEY_V1:";
+const PREFIX_V1 = "LPR_SURVEY_V1:";
+const PREFIX_V2 = "LPR_SURVEY_V2:";
+export const MAX_SURVEYS_PER_POST = 12;
 
 export function resolveSurvey(raw: string, provider: SurveyProvider) {
   const input = raw.trim();
@@ -35,7 +37,7 @@ export function resolveSurvey(raw: string, provider: SurveyProvider) {
 }
 
 export const surveySchema = z.object({
-  title: z.string().trim().min(1, "Bitte einen Titel eingeben.").max(120),
+  title: z.string().trim().min(1, "Bitte jeder Umfrage einen Titel geben.").max(120),
   description: z.string().trim().max(500),
   provider: z.enum(["jotform", "microsoft", "google"]),
   url: z.string().trim().min(1, "Bitte einen Umfrage-Link eingeben.").max(3000),
@@ -44,17 +46,32 @@ export const surveySchema = z.object({
   catch (error) { context.addIssue({ code: z.ZodIssueCode.custom, path: ["url"], message: error instanceof Error ? error.message : "Ungültiger Umfrage-Link." }); }
 });
 export type Survey = z.infer<typeof surveySchema>;
-export const saveSurveySchema = z.object({ survey: surveySchema, id: z.string().uuid().optional() });
 
-export function encodeSurvey(input: Survey) {
-  const value = surveySchema.parse(input);
-  return PREFIX + JSON.stringify({ ...value, url: resolveSurvey(value.url, value.provider).url });
+export const surveyNoteSchema = z.object({
+  title: z.string().trim().min(1, "Bitte einen Titel für den Zettel eingeben.").max(120),
+  surveys: z.array(surveySchema).min(1, "Bitte mindestens eine Umfrage einfügen.").max(MAX_SURVEYS_PER_POST, `Höchstens ${MAX_SURVEYS_PER_POST} Umfragen pro Zettel.`),
+});
+export type SurveyNote = z.infer<typeof surveyNoteSchema>;
+export const saveSurveySchema = z.object({ survey: surveyNoteSchema, id: z.string().uuid().optional() });
+
+export function encodeSurvey(input: SurveyNote) {
+  const value = surveyNoteSchema.parse(input);
+  return PREFIX_V2 + JSON.stringify({
+    ...value,
+    surveys: value.surveys.map((survey) => ({ ...survey, url: resolveSurvey(survey.url, survey.provider).url })),
+  });
 }
 
-export function decodeSurvey(body: string): Survey | null {
-  if (!body.startsWith(PREFIX)) return null;
+export function decodeSurvey(body: string): SurveyNote | null {
   try {
-    const result = surveySchema.safeParse(JSON.parse(body.slice(PREFIX.length)));
-    return result.success ? result.data : null;
+    if (body.startsWith(PREFIX_V2)) {
+      const result = surveyNoteSchema.safeParse(JSON.parse(body.slice(PREFIX_V2.length)));
+      return result.success ? result.data : null;
+    }
+    if (body.startsWith(PREFIX_V1)) {
+      const result = surveySchema.safeParse(JSON.parse(body.slice(PREFIX_V1.length)));
+      return result.success ? { title: result.data.title, surveys: [result.data] } : null;
+    }
+    return null;
   } catch { return null; }
 }

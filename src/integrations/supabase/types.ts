@@ -396,6 +396,11 @@ export type Database = {
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_banned: { Args: { _user_id: string }; Returns: boolean }
       is_lpr: { Args: { _user_id: string }; Returns: boolean }
+      is_primary_admin: { Args: { _user_id: string }; Returns: boolean }
+      set_admin_role: {
+        Args: { _enabled: boolean; _target: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "rat" | "admin"

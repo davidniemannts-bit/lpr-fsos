@@ -9,6 +9,8 @@ type AuthState = {
   isLpr: boolean;
   /** Admin (fest an das Konto gebunden, von der Datenbank geprüft). */
   isAdmin: boolean;
+  /** Nur david.niemann: darf Adminrollen anderer Konten verwalten. */
+  isPrimaryAdmin: boolean;
   isBanned: boolean;
   /** Darf Termine, Rat und Protokolle bearbeiten (Admin oder Redaktion). */
   canEdit: boolean;

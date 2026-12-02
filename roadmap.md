@@ -1,5 +1,8 @@
 # Roadmap – Schwarzes Brett Lernpartner:innenrat
-- [ ] Umfragen-Ersteller: Jotform, Microsoft Forms, Google Forms einbinden, speichern, bearbeiten und testen
+- [ ] Mehrere Umfragen pro Zettel; alle Umfragen auch von david.niemann bearbeitbar
+- [ ] „angepinnt von LPR“ auch bei als wichtig angepinnten Umfragen anzeigen
+- [ ] Nur david.niemann darf Adminrechte an andere Konten vergeben und entziehen
+- [x] Umfragen-Ersteller: Jotform, Microsoft Forms, Google Forms einbinden, speichern, bearbeiten und testen
 - [x] Pinnwand-Design (Kork, Zettel, Nadeln)
 - [x] Neuigkeiten & Aushänge, Termine, Ideen- & Kummerkasten, Wer ist im Rat?
 - [x] Unauffälliger Anmelde-Link unten links

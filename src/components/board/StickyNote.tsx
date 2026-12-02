@@ -2,7 +2,7 @@ import { Pencil } from "lucide-react";
 import { CATEGORIES, TILTS, noteColorClass, type Category, type Post } from "@/lib/board";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { decodeSurvey } from "@/lib/surveys";
+import { decodeSurvey, type SurveyNote } from "@/lib/surveys";
 import { SurveyEmbed } from "./SurveyEmbed";
 
 export function CategoryTag({ category }: { category: string }) {
@@ -11,6 +11,10 @@ export function CategoryTag({ category }: { category: string }) {
       {CATEGORIES[category as Category] ?? category}
     </span>
   );
+}
+
+function SurveyList({ note }: { note: SurveyNote }) {
+  return <div className="space-y-5">{note.surveys.map((survey, index) => <SurveyEmbed key={`${survey.provider}:${survey.url}:${index}`} survey={survey} />)}</div>;
 }
 
 export function StickyNote({
@@ -38,7 +42,7 @@ export function StickyNote({
         <time className="text-xs text-ink-soft">{formatDate(post.created_at)}</time>
       </div>
       <h3 className="mt-3 font-hand text-3xl leading-none">{post.title}</h3>
-      {survey ? <SurveyEmbed survey={survey} /> : post.body && <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed">{post.body}</p>}
+      {survey ? <SurveyList note={survey} /> : post.body && <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed">{post.body}</p>}
       <p className="mt-3 text-xs font-semibold text-ink-soft">angepinnt von {post.author_name || "LPR"}</p>
       {onEdit && (
         <button
@@ -60,9 +64,10 @@ export function PinnedNote({ post, onEdit }: { post: Post; onEdit?: (() => void)
       <span className="pin" aria-hidden />
       <p className="font-hand text-2xl text-pin">Wichtig!</p>
       <h2 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">{post.title}</h2>
-      {survey ? <SurveyEmbed survey={survey} /> : post.body && (
+      {survey ? <SurveyList note={survey} /> : post.body && (
         <p className="mt-2 max-w-2xl whitespace-pre-line text-base leading-relaxed">{post.body}</p>
       )}
+      <p className="mt-3 text-xs font-semibold text-ink-soft">angepinnt von {post.author_name || "LPR"}</p>
       {onEdit && (
         <button
           type="button"

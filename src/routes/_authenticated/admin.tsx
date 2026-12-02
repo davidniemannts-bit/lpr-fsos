@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 });
 
 function AdminPage() {
-  const { isAdmin, ready } = useAuth();
+  const { isAdmin, isPrimaryAdmin, ready } = useAuth();
   if (!ready) return null;
   if (!isAdmin) return <NoAccess />;
 

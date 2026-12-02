@@ -28,3 +28,11 @@ export function canRestrictUser(
   if (target.id === actor.userId) return false;
   return !target.isAdmin;
 }
+
+/** Adminrollen verwaltet ausschließlich der serverseitig bestätigte Hauptadmin. */
+export function canChangeAdminRole(
+  actor: { userId: string; isPrimaryAdmin: boolean },
+  target: { id: string; approved: boolean; banned: boolean },
+) {
+  return actor.isPrimaryAdmin && actor.userId !== target.id && target.approved && !target.banned;
+}

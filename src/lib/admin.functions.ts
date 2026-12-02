@@ -198,6 +198,17 @@ export const confirmAdmin = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const setAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { id: string; on: boolean }) => ({ ...idInput(input), on: Boolean(input?.on) }))
+  .handler(async ({ data, context }) => {
+    const { data: allowed, error: accessError } = await context.supabase.rpc("is_primary_admin", { _user_id: context.userId });
+    if (accessError || !allowed) throw new Error("Nur david.niemann darf Adminrechte verwalten.");
+    const { error } = await context.supabase.rpc("set_admin_role", { _target: data.id, _enabled: data.on });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 export const renameUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string; displayName: string }) => {

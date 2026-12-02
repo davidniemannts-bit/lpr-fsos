@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decodeSurvey, encodeSurvey, resolveSurvey, surveySchema } from "./surveys";
+import { decodeSurvey, encodeSurvey, MAX_SURVEYS_PER_POST, resolveSurvey, surveyNoteSchema, surveySchema, type SurveyNote } from "./surveys";
 
 describe("Umfrage-Einbindungen", () => {
   it("bindet Google Forms ein", () => {
@@ -20,10 +20,23 @@ describe("Umfrage-Einbindungen", () => {
   it.each(["javascript:alert(1)", "http://form.jotform.com/123456", "https://form.jotform.com.evil.test/123456", "https://user:pass@form.jotform.com/123456", "https://form.jotform.com:444/123456", "https://form.jotform.com/account", "https://docs.google.com/forms/d/abc/edit"]) ("verwirft unsichere oder fremde URLs: %s", (url) => {
     expect(surveySchema.safeParse({ title: "Umfrage", description: "", provider: "jotform", url }).success).toBe(false);
   });
-  it("erhält Umfragen beim Speichern und Lesen", () => {
-    const survey = { title: "Schulhof", description: "Deine Meinung", provider: "jotform" as const, url: "https://form.jotform.com/123456789012345" };
-    expect(decodeSurvey(encodeSurvey(survey))).toEqual(survey);
+  it("erhält mehrere Umfragen auf einem Zettel beim Speichern und Lesen", () => {
+    const note: SurveyNote = { title: "Unsere Abstimmungen", surveys: [
+      { title: "Schulhof", description: "Deine Meinung", provider: "jotform", url: "https://form.jotform.com/123456789012345" },
+      { title: "Pausenangebot", description: "", provider: "google", url: "https://forms.gle/abc123" },
+    ] };
+    expect(decodeSurvey(encodeSurvey(note))).toEqual(note);
     expect(decodeSurvey("Ein normaler Zettel")).toBeNull();
+  });
+  it("liest bisherige Zettel mit einer Umfrage weiter", () => {
+    const survey = { title: "Schulhof", description: "Deine Meinung", provider: "jotform", url: "https://form.jotform.com/123456789012345" };
+    const legacy = "LPR_SURVEY_V1:" + JSON.stringify(survey);
+    expect(decodeSurvey(legacy)).toEqual({ title: "Schulhof", surveys: [survey] });
+  });
+  it("verlangt mindestens eine und begrenzt die Zahl der Umfragen", () => {
+    const survey = { title: "Schulhof", description: "", provider: "jotform" as const, url: "https://form.jotform.com/123456789012345" };
+    expect(surveyNoteSchema.safeParse({ title: "Leer", surveys: [] }).success).toBe(false);
+    expect(surveyNoteSchema.safeParse({ title: "Zu viele", surveys: Array(MAX_SURVEYS_PER_POST + 1).fill(survey) }).success).toBe(false);
   });
   it("begrenzt Titel und Beschreibung", () => {
     expect(surveySchema.safeParse({ title: "x".repeat(121), description: "", provider: "google", url: "https://forms.gle/abc" }).success).toBe(false);
