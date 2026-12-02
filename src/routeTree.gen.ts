@@ -13,8 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as AuthenticatedNachrichtenRouteImport } from './routes/_authenticated/nachrichten'
 import { Route as AuthenticatedKastenRouteImport } from './routes/_authenticated/kasten'
+import { Route as AuthenticatedNachrichtenRouteImport } from './routes/_authenticated/nachrichten'
 import { Route as AuthenticatedProtokolleIndexRouteImport } from './routes/_authenticated/protokolle.index'
 import { Route as AuthenticatedProtokolleIdRouteImport } from './routes/_authenticated/protokolle.$id'
 
@@ -37,16 +37,17 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedNachrichtenRoute = AuthenticatedNachrichtenRouteImport.update({
-  id: '/nachrichten',
-  path: '/nachrichten',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedKastenRoute = AuthenticatedKastenRouteImport.update({
   id: '/kasten',
   path: '/kasten',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedNachrichtenRoute =
+  AuthenticatedNachrichtenRouteImport.update({
+    id: '/nachrichten',
+    path: '/nachrichten',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedProtokolleIndexRoute =
   AuthenticatedProtokolleIndexRouteImport.update({
     id: '/protokolle/',
@@ -92,9 +93,22 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/admin' | '/kasten' | '/nachrichten' | '/protokolle/$id' | '/protokolle/'
+    | '/'
+    | '/auth'
+    | '/admin'
+    | '/kasten'
+    | '/nachrichten'
+    | '/protokolle/$id'
+    | '/protokolle/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/admin' | '/kasten' | '/nachrichten' | '/protokolle/$id' | '/protokolle'
+  to:
+    | '/'
+    | '/auth'
+    | '/admin'
+    | '/kasten'
+    | '/nachrichten'
+    | '/protokolle/$id'
+    | '/protokolle'
   id:
     | '__root__'
     | '/'
@@ -143,18 +157,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/nachrichten': {
-      id: '/_authenticated/nachrichten'
-      path: '/nachrichten'
-      fullPath: '/nachrichten'
-      preLoaderRoute: typeof AuthenticatedNachrichtenRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/kasten': {
       id: '/_authenticated/kasten'
       path: '/kasten'
       fullPath: '/kasten'
       preLoaderRoute: typeof AuthenticatedKastenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/nachrichten': {
+      id: '/_authenticated/nachrichten'
+      path: '/nachrichten'
+      fullPath: '/nachrichten'
+      preLoaderRoute: typeof AuthenticatedNachrichtenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/protokolle/': {
