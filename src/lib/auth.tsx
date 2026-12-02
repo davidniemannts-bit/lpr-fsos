@@ -41,9 +41,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(u);
       if (u) {
         const args = { _user_id: u.id };
-        const [lpr, admin, banned, edit, post] = await Promise.all([
+        const [lpr, admin, primaryAdmin, banned, edit, post] = await Promise.all([
           supabase.rpc("is_lpr", args),
           supabase.rpc("is_admin", args),
+          supabase.rpc("is_primary_admin", args),
           supabase.rpc("is_banned", args),
           supabase.rpc("can_edit", args),
           supabase.rpc("can_post", args),
@@ -52,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setRights({
             isLpr: Boolean(lpr.data),
             isAdmin: Boolean(admin.data),
+            isPrimaryAdmin: Boolean(primaryAdmin.data),
             isBanned: Boolean(banned.data),
             canEdit: Boolean(edit.data),
             canPost: Boolean(post.data),
