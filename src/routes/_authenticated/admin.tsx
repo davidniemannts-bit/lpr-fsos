@@ -41,8 +41,9 @@ function AdminPage() {
         <div className="mt-5 rounded-2xl bg-note-paper p-4 text-ink shadow-xl sm:p-6">
           <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Admin-Bereich</h1>
           <p className="mt-1 text-sm text-ink-soft">
-            Alle drei Admins haben genau dieselben Rechte. Adminrechte kann niemand entziehen, und Admins können
-            sich gegenseitig nicht sperren oder löschen.
+            {isPrimaryAdmin
+              ? "Als david.niemann kannst du Adminrechte anderer Konten verwalten. Admins können sich weiterhin nicht gegenseitig sperren oder löschen."
+              : "Nur david.niemann kann Adminrechte vergeben oder entziehen. Admins können sich gegenseitig nicht sperren oder löschen."}
           </p>
           <Tabs defaultValue="users" className="mt-5">
             <TabsList className="flex h-auto w-full flex-wrap gap-1 rounded-full bg-secondary p-1">
