@@ -56,7 +56,7 @@ export function StickyNote({
 export function PinnedNote({ post, onEdit }: { post: Post; onEdit?: (() => void) | undefined }) {
   const survey = decodeSurvey(post.body);
   return (
-    <article className="note tilt-3 relative rounded-sm bg-note-yellow px-6 pb-6 pt-8 text-ink sm:px-8">
+    <article className={cn("note tilt-3 relative rounded-sm px-6 pb-6 pt-8 text-ink sm:px-8", noteColorClass(post.color))}>
       <span className="pin" aria-hidden />
       <p className="font-hand text-2xl text-pin">Wichtig!</p>
       <h2 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">{post.title}</h2>
