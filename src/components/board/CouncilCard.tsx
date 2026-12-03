@@ -15,7 +15,9 @@ function initials(name: string) {
 const AVATAR_BG = ["bg-note-yellow", "bg-note-pink", "bg-note-blue", "bg-note-green"] as const;
 
 export function CouncilCard({ members, editable }: { members: Member[]; editable: boolean }) {
-  const [editing, setEditing] = useState<{ open: boolean; item?: Member | undefined; key: number }>({ open: false, key: 0 });
+  const [editing, setEditing] = useState<{ open: boolean; item?: Member | undefined; key: number }>(
+    { open: false, key: 0 },
+  );
   const open = (item?: Member) => setEditing((s) => ({ open: true, item, key: s.key + 1 }));
 
   return (
@@ -26,7 +28,11 @@ export function CouncilCard({ members, editable }: { members: Member[]; editable
           <Users className="size-6 text-primary" /> Wer ist im Rat?
         </h2>
         {editable && (
-          <button type="button" onClick={() => open()} className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
+          <button
+            type="button"
+            onClick={() => open()}
+            className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground"
+          >
             <Plus className="size-3" /> Neu
           </button>
         )}
@@ -35,7 +41,9 @@ export function CouncilCard({ members, editable }: { members: Member[]; editable
         {members.map((m, i) => {
           const content = (
             <>
-              <span className={`grid size-11 shrink-0 place-items-center rounded-full font-display text-sm font-extrabold ${AVATAR_BG[i % AVATAR_BG.length]}`}>
+              <span
+                className={`grid size-11 shrink-0 place-items-center rounded-full font-display text-sm font-extrabold ${AVATAR_BG[i % AVATAR_BG.length]}`}
+              >
                 {initials(m.name)}
               </span>
               <span className="min-w-0">
@@ -49,7 +57,11 @@ export function CouncilCard({ members, editable }: { members: Member[]; editable
           return (
             <li key={m.id}>
               {editable ? (
-                <button type="button" onClick={() => open(m)} className="flex w-full items-center gap-2 rounded-md p-1 text-left hover:bg-secondary">
+                <button
+                  type="button"
+                  onClick={() => open(m)}
+                  className="flex w-full items-center gap-2 rounded-md p-1 text-left hover:bg-secondary"
+                >
                   {content}
                 </button>
               ) : (
@@ -59,9 +71,16 @@ export function CouncilCard({ members, editable }: { members: Member[]; editable
           );
         })}
       </ul>
-      {members.length === 0 && <p className="mt-2 text-sm text-ink-soft">Noch niemand eingetragen.</p>}
+      {members.length === 0 && (
+        <p className="mt-2 text-sm text-ink-soft">Noch niemand eingetragen.</p>
+      )}
       {editable && (
-        <MemberEditor key={editing.key} open={editing.open} item={editing.item} onOpenChange={(o) => setEditing((s) => ({ ...s, open: o }))} />
+        <MemberEditor
+          key={editing.key}
+          open={editing.open}
+          item={editing.item}
+          onOpenChange={(o) => setEditing((s) => ({ ...s, open: o }))}
+        />
       )}
     </section>
   );

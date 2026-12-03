@@ -13,7 +13,10 @@ export const Route = createFileRoute("/_authenticated/protokolle/")({
   head: () => ({
     meta: [
       { title: "Protokolle · LPR Friedensschule Osnabrück" },
-      { name: "description", content: "Sitzungsprotokolle des Lernpartner:innenrats der Friedensschule Osnabrück." },
+      {
+        name: "description",
+        content: "Sitzungsprotokolle des Lernpartner:innenrats der Friedensschule Osnabrück.",
+      },
       { property: "og:title", content: "Protokolle · LPR Friedensschule" },
       { property: "og:description", content: "Interner Bereich des Lernpartner:innenrats." },
       { property: "og:type", content: "website" },
@@ -65,7 +68,10 @@ function ProtocolListPage() {
       <BoardHeader />
       <div className="board-frame mt-5 px-4 pb-10 pt-8 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link to="/" className="inline-flex items-center gap-1 rounded-full bg-note-paper px-3 py-1 text-sm font-bold text-ink shadow-sm">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1 rounded-full bg-note-paper px-3 py-1 text-sm font-bold text-ink shadow-sm"
+          >
             <ArrowLeft className="size-4" /> Zum Brett
           </Link>
           {canEdit && (
@@ -83,7 +89,11 @@ function ProtocolListPage() {
           <ClipboardList className="size-9" /> Protokolle
         </h1>
         {isLoading && <p className="mt-2 font-semibold text-ink">Wird geladen …</p>}
-        {error && <p className="mt-2 font-semibold text-destructive">Protokolle konnten nicht geladen werden.</p>}
+        {error && (
+          <p className="mt-2 font-semibold text-destructive">
+            Protokolle konnten nicht geladen werden.
+          </p>
+        )}
 
         {data && data.length === 0 && (
           <p className="mt-8 rounded-md bg-note-paper p-6 text-center font-hand text-2xl text-ink">
@@ -106,10 +116,16 @@ function ProtocolListPage() {
                 )}
               >
                 <span className="pin" aria-hidden />
-                <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">{formatMeetingDate(p.meeting_date)}</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  {formatMeetingDate(p.meeting_date)}
+                </p>
                 <h2 className="mt-2 font-hand text-3xl leading-none">{p.title || "LPR-Sitzung"}</h2>
                 <p className="mt-3 text-sm">
-                  {p.roles.vorsitz ? <>Vorsitz: <b>{p.roles.vorsitz}</b> · </> : null}
+                  {p.roles.vorsitz ? (
+                    <>
+                      Vorsitz: <b>{p.roles.vorsitz}</b> ·{" "}
+                    </>
+                  ) : null}
                   {p.topics.length} {p.topics.length === 1 ? "Thema" : "Themen"}
                   {p.topics.length > 0 && ` (${done} erledigt)`}
                   {p.absent.length > 0 && ` · ${p.absent.length} abwesend`}

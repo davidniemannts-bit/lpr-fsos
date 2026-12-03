@@ -20,13 +20,19 @@ export function IdeaBox() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     const text = message.trim();
-    if (text.length < 3) { toast.error("Schreib bitte etwas mehr."); return; }
+    if (text.length < 3) {
+      toast.error("Schreib bitte etwas mehr.");
+      return;
+    }
     setBusy(true);
     const { error } = await supabase
       .from("box_messages")
       .insert({ kind, message: text, sender_name: name.trim() || null });
     setBusy(false);
-    if (error) { toast.error("Konnte nicht eingeworfen werden", { description: error.message }); return; }
+    if (error) {
+      toast.error("Konnte nicht eingeworfen werden", { description: error.message });
+      return;
+    }
     setMessage("");
     setName("");
     setSent(true);
@@ -46,7 +52,9 @@ export function IdeaBox() {
         {sent ? (
           <div className="flex flex-col items-start justify-center gap-3 rounded-md bg-note-paper p-5">
             <p className="font-hand text-3xl">Danke! Ist im Kasten.</p>
-            <p className="text-sm text-ink-soft">Wir schauen uns alles in der nächsten Sitzung an.</p>
+            <p className="text-sm text-ink-soft">
+              Wir schauen uns alles in der nächsten Sitzung an.
+            </p>
             <Button variant="outline" size="sm" onClick={() => setSent(false)}>
               Noch etwas einwerfen
             </Button>
@@ -54,10 +62,12 @@ export function IdeaBox() {
         ) : (
           <form onSubmit={submit} className="space-y-3">
             <div className="flex gap-2" role="radiogroup" aria-label="Art">
-              {([
-                ["idee", "Idee", Lightbulb],
-                ["kummer", "Kummer", HeartCrack],
-              ] as const).map(([value, label, Icon]) => (
+              {(
+                [
+                  ["idee", "Idee", Lightbulb],
+                  ["kummer", "Kummer", HeartCrack],
+                ] as const
+              ).map(([value, label, Icon]) => (
                 <button
                   key={value}
                   type="button"
@@ -66,7 +76,9 @@ export function IdeaBox() {
                   onClick={() => setKind(value)}
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-bold transition-colors",
-                    kind === value ? "border-primary bg-primary text-primary-foreground" : "border-ink/20 bg-note-paper hover:bg-secondary",
+                    kind === value
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-ink/20 bg-note-paper hover:bg-secondary",
                   )}
                 >
                   <Icon className="size-4" /> {label}
@@ -74,7 +86,9 @@ export function IdeaBox() {
               ))}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="box-msg" className="sr-only">Deine Nachricht</Label>
+              <Label htmlFor="box-msg" className="sr-only">
+                Deine Nachricht
+              </Label>
               <Textarea
                 id="box-msg"
                 rows={4}

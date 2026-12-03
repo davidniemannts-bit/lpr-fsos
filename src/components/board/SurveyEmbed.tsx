@@ -8,7 +8,9 @@ export function SurveyEmbed({ survey }: { survey: Survey }) {
   const { url, embedUrl } = resolveSurvey(survey.url, survey.provider);
   return (
     <div className="mt-4 min-w-0 space-y-3">
-      {survey.description && <p className="whitespace-pre-line text-sm leading-relaxed">{survey.description}</p>}
+      {survey.description && (
+        <p className="whitespace-pre-line text-sm leading-relaxed">{survey.description}</p>
+      )}
       {loaded && embedUrl ? (
         <iframe
           src={embedUrl}
@@ -20,12 +22,22 @@ export function SurveyEmbed({ survey }: { survey: Survey }) {
         />
       ) : embedUrl ? (
         <div className="border-y border-ink/15 py-5">
-          <p className="mb-3 text-xs text-ink-soft">Beim Laden wird eine Verbindung zu {SURVEY_PROVIDERS[survey.provider]} hergestellt.</p>
-          <Button type="button" onClick={() => setLoaded(true)}><ListChecks /> Umfrage laden</Button>
+          <p className="mb-3 text-xs text-ink-soft">
+            Beim Laden wird eine Verbindung zu {SURVEY_PROVIDERS[survey.provider]} hergestellt.
+          </p>
+          <Button type="button" onClick={() => setLoaded(true)}>
+            <ListChecks /> Umfrage laden
+          </Button>
         </div>
       ) : null}
-      <Button asChild variant="link" className="h-auto max-w-full justify-start whitespace-normal p-0 text-ink">
-        <a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink /> Bei {SURVEY_PROVIDERS[survey.provider]} öffnen</a>
+      <Button
+        asChild
+        variant="link"
+        className="h-auto max-w-full justify-start whitespace-normal p-0 text-ink"
+      >
+        <a href={url} target="_blank" rel="noopener noreferrer">
+          <ExternalLink /> Bei {SURVEY_PROVIDERS[survey.provider]} öffnen
+        </a>
       </Button>
     </div>
   );

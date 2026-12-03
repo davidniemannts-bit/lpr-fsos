@@ -9,7 +9,5 @@ export default defineConfig({
   },
   // Lovable keeps its platform default. For the self-hosted Docker build,
   // NITRO_PRESET=node-server produces a standalone Node.js server.
-  nitro: process.env["NITRO_PRESET"]
-    ? { preset: process.env["NITRO_PRESET"] }
-    : {},
+  nitro: process.env["NITRO_PRESET"] ? { preset: process.env["NITRO_PRESET"] } : {},
 });

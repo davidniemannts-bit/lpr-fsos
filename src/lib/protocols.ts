@@ -40,7 +40,8 @@ export function emptyRoles(): Roles {
 }
 
 export function parseProtocol(row: Row): Protocol {
-  const raw = row.roles && typeof row.roles === "object" && !Array.isArray(row.roles) ? row.roles : {};
+  const raw =
+    row.roles && typeof row.roles === "object" && !Array.isArray(row.roles) ? row.roles : {};
   const roles = emptyRoles();
   for (const r of PROTOCOL_ROLES) {
     const v = (raw as Record<string, unknown>)[r.key];
@@ -51,7 +52,14 @@ export function parseProtocol(row: Row): Protocol {
         if (!t || typeof t !== "object" || Array.isArray(t)) return [];
         const o = t as Record<string, unknown>;
         if (typeof o["text"] !== "string") return [];
-        return [{ id: typeof o["id"] === "string" ? o["id"] : crypto.randomUUID(), text: o["text"], done: o["done"] === true, description: typeof o["description"] === "string" ? o["description"] : "" }];
+        return [
+          {
+            id: typeof o["id"] === "string" ? o["id"] : crypto.randomUUID(),
+            text: o["text"],
+            done: o["done"] === true,
+            description: typeof o["description"] === "string" ? o["description"] : "",
+          },
+        ];
       })
     : [];
   return { ...row, roles, topics, absent: row.absent ?? [] };
@@ -79,7 +87,11 @@ export const PROTOCOL_SELECT = "id, meeting_date, title, roles, absent, topics, 
 
 export function formatMeetingDate(d: string) {
   const [y, m, day] = d.split("-").map(Number);
-  return new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
-    new Date(Date.UTC(y!, (m ?? 1) - 1, day ?? 1)),
-  );
+  return new Intl.DateTimeFormat("de-DE", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(y!, (m ?? 1) - 1, day ?? 1)));
 }

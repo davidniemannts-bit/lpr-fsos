@@ -6,19 +6,33 @@ import { SurveyEditor } from "./SurveyEditor";
 const { save, remove } = vi.hoisted(() => ({ save: vi.fn(), remove: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/surveys.functions", () => ({ saveSurvey: save, deleteSurvey: remove }));
-afterEach(() => { cleanup(); vi.clearAllMocks(); });
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
 
 function openCreator() {
   const onOpenChange = vi.fn();
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(<QueryClientProvider client={client}><SurveyEditor open onOpenChange={onOpenChange} /></QueryClientProvider>);
+  render(
+    <QueryClientProvider client={client}>
+      <SurveyEditor open onOpenChange={onOpenChange} />
+    </QueryClientProvider>,
+  );
   return onOpenChange;
 }
 
-function fillFirstSurvey(title = "Schulhof-Abstimmung", url = "https://docs.google.com/forms/d/e/abc123/viewform") {
-  fireEvent.change(screen.getByLabelText("Titel des Zettels"), { target: { value: "Unsere Abstimmungen" } });
+function fillFirstSurvey(
+  title = "Schulhof-Abstimmung",
+  url = "https://docs.google.com/forms/d/e/abc123/viewform",
+) {
+  fireEvent.change(screen.getByLabelText("Titel des Zettels"), {
+    target: { value: "Unsere Abstimmungen" },
+  });
   fireEvent.change(screen.getByLabelText("Titel der Umfrage"), { target: { value: title } });
-  fireEvent.change(screen.getByLabelText("Umfrage-Link oder iframe-Code"), { target: { value: url } });
+  fireEvent.change(screen.getByLabelText("Umfrage-Link oder iframe-Code"), {
+    target: { value: url },
+  });
 }
 
 describe("Umfragen-Ersteller", () => {
@@ -29,16 +43,36 @@ describe("Umfragen-Ersteller", () => {
     fireEvent.click(screen.getByRole("button", { name: "Weitere Umfrage" }));
     const second = screen.getByRole("region", { name: "Umfrage 2" });
     fireEvent.click(within(second).getByRole("button", { name: "Jotform" }));
-    fireEvent.change(within(second).getByLabelText("Titel der Umfrage"), { target: { value: "Pausenangebot" } });
-    fireEvent.change(within(second).getByLabelText("Umfrage-Link oder iframe-Code"), { target: { value: "https://form.jotform.com/123456789012345" } });
+    fireEvent.change(within(second).getByLabelText("Titel der Umfrage"), {
+      target: { value: "Pausenangebot" },
+    });
+    fireEvent.change(within(second).getByLabelText("Umfrage-Link oder iframe-Code"), {
+      target: { value: "https://form.jotform.com/123456789012345" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Anpinnen" }));
-    await waitFor(() => expect(save).toHaveBeenCalledWith({ data: { survey: {
-      title: "Unsere Abstimmungen",
-      surveys: [
-        { title: "Schulhof-Abstimmung", description: "", provider: "google", url: "https://docs.google.com/forms/d/e/abc123/viewform" },
-        { title: "Pausenangebot", description: "", provider: "jotform", url: "https://form.jotform.com/123456789012345" },
-      ],
-    } } }));
+    await waitFor(() =>
+      expect(save).toHaveBeenCalledWith({
+        data: {
+          survey: {
+            title: "Unsere Abstimmungen",
+            surveys: [
+              {
+                title: "Schulhof-Abstimmung",
+                description: "",
+                provider: "google",
+                url: "https://docs.google.com/forms/d/e/abc123/viewform",
+              },
+              {
+                title: "Pausenangebot",
+                description: "",
+                provider: "jotform",
+                url: "https://form.jotform.com/123456789012345",
+              },
+            ],
+          },
+        },
+      }),
+    );
     await waitFor(() => expect(closed).toHaveBeenCalledWith(false));
   });
 
@@ -56,7 +90,9 @@ describe("Umfragen-Ersteller", () => {
     fireEvent.click(screen.getByRole("button", { name: "Vorschau" }));
     expect(document.querySelector("iframe")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Umfrage laden" }));
-    expect(document.querySelector("iframe")?.getAttribute("src")).toBe("https://docs.google.com/forms/d/e/abc123/viewform?embedded=true");
+    expect(document.querySelector("iframe")?.getAttribute("src")).toBe(
+      "https://docs.google.com/forms/d/e/abc123/viewform?embedded=true",
+    );
     expect(save).not.toHaveBeenCalled();
   });
 });

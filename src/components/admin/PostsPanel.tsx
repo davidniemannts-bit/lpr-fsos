@@ -38,16 +38,20 @@ export function PostsPanel() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-ink-soft">
-        {posts.length} Beiträge am Brett. Als Admin darfst du jeden Beitrag abhängen oder als „Wichtig“ markieren.
-        Bearbeiten kannst du sie direkt am Brett.
+        {posts.length} Beiträge am Brett. Als Admin darfst du jeden Beitrag abhängen oder als
+        „Wichtig“ markieren. Bearbeiten kannst du sie direkt am Brett.
       </p>
       <ul className="divide-y divide-border rounded-xl border border-border bg-card">
         {posts.map((p) => (
-          <li key={p.id} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
+          <li
+            key={p.id}
+            className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between"
+          >
             <div className="min-w-0">
               <p className="truncate font-semibold">{p.title}</p>
               <p className="text-xs text-ink-soft">
-                {CATEGORIES[p.category as Category] ?? p.category} · von {p.author_name || "LPR"} · {formatDateTime(p.created_at)}
+                {CATEGORIES[p.category as Category] ?? p.category} · von {p.author_name || "LPR"} ·{" "}
+                {formatDateTime(p.created_at)}
               </p>
             </div>
             <div className="flex shrink-0 gap-2">

@@ -1,7 +1,17 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Ban, Check, Crown, KeyRound, Pencil, Search, ShieldCheck, Trash2, Undo2 } from "lucide-react";
+import {
+  Ban,
+  Check,
+  Crown,
+  KeyRound,
+  Pencil,
+  Search,
+  ShieldCheck,
+  Trash2,
+  Undo2,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   approveUser,
@@ -34,11 +44,19 @@ import {
 import { cn } from "@/lib/utils";
 
 type Filter = "alle" | "warten" | "gesperrt" | "admins";
-const FILTERS: Record<Filter, string> = { alle: "Alle", warten: "Wartet auf Freigabe", gesperrt: "Gesperrt", admins: "Admins" };
+const FILTERS: Record<Filter, string> = {
+  alle: "Alle",
+  warten: "Wartet auf Freigabe",
+  gesperrt: "Gesperrt",
+  admins: "Admins",
+};
 
 export function UsersPanel() {
   const fetchUsers = useServerFn(listUsers);
-  const { data, isLoading, error } = useQuery({ queryKey: ["admin-users"], queryFn: () => fetchUsers() });
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["admin-users"],
+    queryFn: () => fetchUsers(),
+  });
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<Filter>("alle");
 
@@ -59,7 +77,12 @@ export function UsersPanel() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name oder Benutzername suchen" className="pl-9" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Name oder Benutzername suchen"
+            className="pl-9"
+          />
         </div>
         <p className="text-sm font-semibold text-ink-soft">
           {data ? `${data.length} Konten${waiting ? ` · ${waiting} warten auf Freigabe` : ""}` : ""}
@@ -74,7 +97,9 @@ export function UsersPanel() {
             aria-pressed={filter === f}
             className={cn(
               "rounded-full border px-3 py-1 text-xs font-bold transition-colors",
-              filter === f ? "border-ink bg-ink text-note-paper" : "border-border bg-card hover:bg-secondary",
+              filter === f
+                ? "border-ink bg-ink text-note-paper"
+                : "border-border bg-card hover:bg-secondary",
             )}
           >
             {FILTERS[f]}
@@ -115,30 +140,57 @@ function UserCard({ user: u }: { user: AdminUser }) {
   const remove = useAction<{ id: string }>(deleteUser, "Konto gelöscht");
   const editor = useAction<{ id: string; on: boolean }>(setEditor, "Rechte geändert");
   const admin = useAction<{ id: string }>(confirmAdmin, "Adminrechte bestätigt");
-  const password = useAction<{ id: string; password: string }>(setUserPassword, "Neues Passwort gesetzt");
+  const password = useAction<{ id: string; password: string }>(
+    setUserPassword,
+    "Neues Passwort gesetzt",
+  );
   const rename = useAction<{ id: string; displayName: string }>(renameUser, "Name geändert");
   const protectedAdmin = u.isAdmin && !u.isSelf;
-  const busy = [approve, ban, unban, remove, editor, admin, password, rename].some((m) => m.isPending);
+  const busy = [approve, ban, unban, remove, editor, admin, password, rename].some(
+    (m) => m.isPending,
+  );
 
   return (
-    <li className={cn("rounded-xl border border-border bg-card p-4 shadow-sm", u.banned && "opacity-75")}>
+    <li
+      className={cn(
+        "rounded-xl border border-border bg-card p-4 shadow-sm",
+        u.banned && "opacity-75",
+      )}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate font-display text-lg font-extrabold leading-tight">{u.displayName || u.username}</p>
-          <p className="truncate text-sm text-ink-soft">@{u.username || "—"}{u.isSelf && " · du"}</p>
+          <p className="truncate font-display text-lg font-extrabold leading-tight">
+            {u.displayName || u.username}
+          </p>
+          <p className="truncate text-sm text-ink-soft">
+            @{u.username || "—"}
+            {u.isSelf && " · du"}
+          </p>
         </div>
         <div className="flex flex-wrap justify-end gap-1">
-          {u.isAdmin && <Badge className="gap-1"><Crown className="size-3" /> Admin</Badge>}
+          {u.isAdmin && (
+            <Badge className="gap-1">
+              <Crown className="size-3" /> Admin
+            </Badge>
+          )}
           {!u.isAdmin && u.isEditor && <Badge variant="secondary">Redaktion</Badge>}
           {u.banned && <Badge variant="destructive">Gesperrt</Badge>}
-          {!u.approved && <Badge variant="outline" className="border-pin text-pin">Wartet auf Freigabe</Badge>}
+          {!u.approved && (
+            <Badge variant="outline" className="border-pin text-pin">
+              Wartet auf Freigabe
+            </Badge>
+          )}
         </div>
       </div>
       <p className="mt-2 text-xs text-ink-soft">
         Seit {formatDateTime(u.createdAt)}
-        {u.lastSignInAt ? ` · zuletzt da ${formatDateTime(u.lastSignInAt)}` : " · noch nie angemeldet"}
+        {u.lastSignInAt
+          ? ` · zuletzt da ${formatDateTime(u.lastSignInAt)}`
+          : " · noch nie angemeldet"}
       </p>
-      {u.banned && u.banReason && <p className="mt-1 text-xs text-destructive">Grund: {u.banReason}</p>}
+      {u.banned && u.banReason && (
+        <p className="mt-1 text-xs text-destructive">Grund: {u.banReason}</p>
+      )}
 
       <div className="mt-3 flex flex-wrap gap-2">
         {!u.approved && (
@@ -153,7 +205,11 @@ function UserCard({ user: u }: { user: AdminUser }) {
             disabled={busy || !u.approved}
             title={u.approved ? undefined : "Erst freigeben"}
             onClick={() => {
-              if (confirm(`Ist das wirklich das Konto von ${u.displayName}? Adminrechte können später nicht mehr entzogen werden.`)) {
+              if (
+                confirm(
+                  `Ist das wirklich das Konto von ${u.displayName}? Adminrechte können später nicht mehr entzogen werden.`,
+                )
+              ) {
                 admin.mutate({ id: u.id });
               }
             }}
@@ -172,7 +228,7 @@ function UserCard({ user: u }: { user: AdminUser }) {
         >
           <Pencil /> Name
         </Button>
-        {(!protectedAdmin) && (
+        {!protectedAdmin && (
           <Button
             size="sm"
             variant="outline"
@@ -188,7 +244,12 @@ function UserCard({ user: u }: { user: AdminUser }) {
         {!u.isAdmin && !u.isSelf && (
           <>
             {u.banned ? (
-              <Button size="sm" variant="outline" disabled={busy} onClick={() => unban.mutate({ id: u.id })}>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => unban.mutate({ id: u.id })}
+              >
                 <Undo2 /> Entsperren
               </Button>
             ) : (
@@ -214,12 +275,15 @@ function UserCard({ user: u }: { user: AdminUser }) {
                 <AlertDialogHeader>
                   <AlertDialogTitle>{u.username} endgültig löschen?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Das Konto wird entfernt und kann sich nicht mehr anmelden. Seine Zettel bleiben am Brett, bis du sie abhängst.
+                    Das Konto wird entfernt und kann sich nicht mehr anmelden. Seine Zettel bleiben
+                    am Brett, bis du sie abhängst.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => remove.mutate({ id: u.id })}>Löschen</AlertDialogAction>
+                  <AlertDialogAction onClick={() => remove.mutate({ id: u.id })}>
+                    Löschen
+                  </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
@@ -231,7 +295,9 @@ function UserCard({ user: u }: { user: AdminUser }) {
         <label className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-secondary px-3 py-2 text-sm">
           <span>
             <span className="font-semibold">Redaktion</span>
-            <span className="block text-xs text-ink-soft">Termine, Rat und Protokolle bearbeiten</span>
+            <span className="block text-xs text-ink-soft">
+              Termine, Rat und Protokolle bearbeiten
+            </span>
           </span>
           <Switch
             checked={u.isEditor}

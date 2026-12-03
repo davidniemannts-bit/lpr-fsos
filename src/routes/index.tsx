@@ -57,8 +57,8 @@ function Index() {
     const storageKey = user ? `lpr-feedback-info-seen:${user.id}` : null;
     const alreadySeen = Boolean(
       user &&
-        (user.user_metadata?.["feedback_info_seen"] === true ||
-          (storageKey && window.localStorage.getItem(storageKey) === "1")),
+      (user.user_metadata?.["feedback_info_seen"] === true ||
+        (storageKey && window.localStorage.getItem(storageKey) === "1")),
     );
     if (alreadySeen) return;
 
@@ -77,11 +77,22 @@ function Index() {
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
     });
   };
-  const [editing, setEditing] = useState<{ open: boolean; item?: Post | undefined; key: number }>({ open: false, key: 0 });
-  const [surveyEditing, setSurveyEditing] = useState<{ open: boolean; item?: Post | undefined; key: number }>({ open: false, key: 0 });
-  const openSurvey = (item?: Post) => setSurveyEditing((s) => ({ open: true, item, key: s.key + 1 }));
+  const [editing, setEditing] = useState<{ open: boolean; item?: Post | undefined; key: number }>({
+    open: false,
+    key: 0,
+  });
+  const [surveyEditing, setSurveyEditing] = useState<{
+    open: boolean;
+    item?: Post | undefined;
+    key: number;
+  }>({ open: false, key: 0 });
+  const openSurvey = (item?: Post) =>
+    setSurveyEditing((s) => ({ open: true, item, key: s.key + 1 }));
   const openEditor = (item?: Post) => {
-    if (item && decodeSurvey(item.body)) { openSurvey(item); return; }
+    if (item && decodeSurvey(item.body)) {
+      openSurvey(item);
+      return;
+    }
     setEditing((s) => ({ open: true, item, key: s.key + 1 }));
   };
 
@@ -103,7 +114,10 @@ function Index() {
             aria-labelledby="feedback-info-title"
             aria-describedby="feedback-info-description"
             className="note tilt-3 relative w-full max-w-md rounded-sm bg-note-yellow px-6 pb-7 pt-9 text-ink shadow-2xl sm:px-8 sm:pb-8"
-            style={{ backgroundImage: "repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(80, 105, 125, 0.16) 28px)" }}
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(80, 105, 125, 0.16) 28px)",
+            }}
           >
             <span className="pin" aria-hidden="true" />
             <button
@@ -115,11 +129,18 @@ function Index() {
               <X className="size-5" />
             </button>
             <p className="mb-2 font-hand text-2xl text-pin">Dein LPR</p>
-            <h2 id="feedback-info-title" className="pr-8 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+            <h2
+              id="feedback-info-title"
+              className="pr-8 font-display text-2xl font-extrabold leading-tight sm:text-3xl"
+            >
               Deine Meinung zählt!
             </h2>
-            <p id="feedback-info-description" className="mt-4 text-base leading-relaxed text-ink/85">
-              Du kannst uns jederzeit Kritik, Verbesserungsvorschläge und Wünsche mitteilen. Wir freuen uns auf dein Feedback!
+            <p
+              id="feedback-info-description"
+              className="mt-4 text-base leading-relaxed text-ink/85"
+            >
+              Du kannst uns jederzeit Kritik, Verbesserungsvorschläge und Wünsche mitteilen. Wir
+              freuen uns auf dein Feedback!
             </p>
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row">
               <button
@@ -158,7 +179,11 @@ function Index() {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0 space-y-8">
             {pinned.map((p) => (
-              <PinnedNote key={p.id} post={p} onEdit={mayManage(p) ? () => openEditor(p) : undefined} />
+              <PinnedNote
+                key={p.id}
+                post={p}
+                onEdit={mayManage(p) ? () => openEditor(p) : undefined}
+              />
             ))}
 
             <div className="flex flex-wrap items-center gap-2">
@@ -170,14 +195,18 @@ function Index() {
                   aria-pressed={filter === f}
                   className={cn(
                     "rounded-full px-4 py-1.5 text-sm font-bold shadow-sm transition-colors",
-                    filter === f ? "bg-ink text-note-paper" : "bg-note-paper/85 text-ink hover:bg-note-paper",
+                    filter === f
+                      ? "bg-ink text-note-paper"
+                      : "bg-note-paper/85 text-ink hover:bg-note-paper",
                   )}
                 >
                   {f === "alle" ? "Alles" : CATEGORIES[f]}
                 </button>
               ))}
               {user && canPost && (
-                <Button type="button" variant="secondary" size="sm" onClick={() => openSurvey()}><ListChecks /> Umfrage einbinden</Button>
+                <Button type="button" variant="secondary" size="sm" onClick={() => openSurvey()}>
+                  <ListChecks /> Umfrage einbinden
+                </Button>
               )}
               {user && canPost && (
                 <button
@@ -197,7 +226,12 @@ function Index() {
             ) : (
               <div className="columns-1 gap-7 pt-2 sm:columns-2">
                 {notes.map((p, i) => (
-                  <StickyNote key={p.id} post={p} index={i} onEdit={mayManage(p) ? () => openEditor(p) : undefined} />
+                  <StickyNote
+                    key={p.id}
+                    post={p}
+                    index={i}
+                    onEdit={mayManage(p) ? () => openEditor(p) : undefined}
+                  />
                 ))}
               </div>
             )}

@@ -13,7 +13,10 @@ export const Route = createFileRoute("/_authenticated/kasten")({
   head: () => ({
     meta: [
       { title: "Kummerkasten · LPR Friedensschule Osnabrück" },
-      { name: "description", content: "Eingeworfene Ideen und Anliegen für den Lernpartner:innenrat." },
+      {
+        name: "description",
+        content: "Eingeworfene Ideen und Anliegen für den Lernpartner:innenrat.",
+      },
       { property: "og:title", content: "Kummerkasten · LPR Friedensschule" },
       { property: "og:description", content: "Interner Bereich des Lernpartner:innenrats." },
       { property: "og:type", content: "website" },
@@ -49,10 +52,17 @@ function KastenInner() {
   const { data, isLoading } = useQuery(boxQuery);
 
   const update = useMutation({
-    mutationFn: async (v: { id: string; done?: boolean | undefined; remove?: boolean | undefined }) => {
+    mutationFn: async (v: {
+      id: string;
+      done?: boolean | undefined;
+      remove?: boolean | undefined;
+    }) => {
       const res = v.remove
         ? await supabase.from("box_messages").delete().eq("id", v.id)
-        : await supabase.from("box_messages").update({ done: Boolean(v.done) }).eq("id", v.id);
+        : await supabase
+            .from("box_messages")
+            .update({ done: Boolean(v.done) })
+            .eq("id", v.id);
       if (res.error) throw res.error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["box"] }),
@@ -65,7 +75,10 @@ function KastenInner() {
     <main className="mx-auto max-w-5xl px-3 py-4 sm:px-6 sm:py-8">
       <BoardHeader />
       <div className="board-frame mt-5 px-4 pb-10 pt-8 sm:px-8">
-        <Link to="/" className="inline-flex items-center gap-1 rounded-full bg-note-paper px-3 py-1 text-sm font-bold text-ink shadow-sm">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1 rounded-full bg-note-paper px-3 py-1 text-sm font-bold text-ink shadow-sm"
+        >
           <ArrowLeft className="size-4" /> Zum Brett
         </Link>
         <h1 className="mt-6 font-hand text-5xl leading-none text-ink">Ideen- & Kummerkasten</h1>
@@ -74,7 +87,9 @@ function KastenInner() {
         </p>
 
         {data && data.length === 0 && (
-          <p className="mt-8 rounded-md bg-note-paper p-6 text-center font-hand text-2xl text-ink">Der Kasten ist leer.</p>
+          <p className="mt-8 rounded-md bg-note-paper p-6 text-center font-hand text-2xl text-ink">
+            Der Kasten ist leer.
+          </p>
         )}
 
         <div className="mt-8 grid gap-7 sm:grid-cols-2">
@@ -91,7 +106,11 @@ function KastenInner() {
               <span className="pin" aria-hidden />
               <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-ink-soft">
                 <span className="inline-flex items-center gap-1">
-                  {m.kind === "kummer" ? <HeartCrack className="size-3.5" /> : <Lightbulb className="size-3.5" />}
+                  {m.kind === "kummer" ? (
+                    <HeartCrack className="size-3.5" />
+                  ) : (
+                    <Lightbulb className="size-3.5" />
+                  )}
                   {m.kind === "kummer" ? "Kummer" : "Idee"}
                   {m.done && " · erledigt"}
                 </span>
@@ -111,7 +130,8 @@ function KastenInner() {
                 <button
                   type="button"
                   onClick={() => {
-                    if (confirm("Diesen Zettel endgültig löschen?")) update.mutate({ id: m.id, remove: true });
+                    if (confirm("Diesen Zettel endgültig löschen?"))
+                      update.mutate({ id: m.id, remove: true });
                   }}
                   className="inline-flex items-center gap-1 rounded-full bg-note-paper px-3 py-1 text-xs font-bold text-destructive shadow-sm"
                 >

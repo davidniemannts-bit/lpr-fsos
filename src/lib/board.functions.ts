@@ -1,7 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { SUPABASE_PUBLISHABLE_KEY_FALLBACK, SUPABASE_URL_FALLBACK } from "@/integrations/supabase/config";
+import {
+  SUPABASE_PUBLISHABLE_KEY_FALLBACK,
+  SUPABASE_URL_FALLBACK,
+} from "@/integrations/supabase/config";
 
 const DEFAULT_SETTINGS = {
   board_title: "Schwarzes Brett",

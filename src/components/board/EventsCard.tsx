@@ -5,7 +5,11 @@ import { formatDayNumber, formatMonthShort, formatWeekdayTime } from "@/lib/form
 import { EventEditor } from "./editors";
 
 export function EventsCard({ events, editable }: { events: BoardEvent[]; editable: boolean }) {
-  const [editing, setEditing] = useState<{ open: boolean; item?: BoardEvent | undefined; key: number }>({ open: false, key: 0 });
+  const [editing, setEditing] = useState<{
+    open: boolean;
+    item?: BoardEvent | undefined;
+    key: number;
+  }>({ open: false, key: 0 });
   const open = (item?: BoardEvent) => setEditing((s) => ({ open: true, item, key: s.key + 1 }));
 
   return (
@@ -16,7 +20,11 @@ export function EventsCard({ events, editable }: { events: BoardEvent[]; editabl
           <CalendarDays className="size-6 text-primary" /> Termine
         </h2>
         {editable && (
-          <button type="button" onClick={() => open()} className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
+          <button
+            type="button"
+            onClick={() => open()}
+            className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground"
+          >
             <Plus className="size-3" /> Neu
           </button>
         )}
@@ -28,8 +36,12 @@ export function EventsCard({ events, editable }: { events: BoardEvent[]; editabl
           {events.map((ev) => (
             <li key={ev.id} className="flex gap-4 py-3">
               <div className="w-12 shrink-0 text-center">
-                <div className="font-display text-2xl font-extrabold leading-none">{formatDayNumber(ev.starts_at)}</div>
-                <div className="text-xs font-bold uppercase tracking-wider text-pin">{formatMonthShort(ev.starts_at)}</div>
+                <div className="font-display text-2xl font-extrabold leading-none">
+                  {formatDayNumber(ev.starts_at)}
+                </div>
+                <div className="text-xs font-bold uppercase tracking-wider text-pin">
+                  {formatMonthShort(ev.starts_at)}
+                </div>
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-bold leading-snug">{ev.title}</p>
@@ -40,7 +52,12 @@ export function EventsCard({ events, editable }: { events: BoardEvent[]; editabl
                 {ev.description && <p className="text-sm text-ink-soft">{ev.description}</p>}
               </div>
               {editable && (
-                <button type="button" aria-label={`${ev.title} bearbeiten`} onClick={() => open(ev)} className="self-start text-ink-soft hover:text-ink">
+                <button
+                  type="button"
+                  aria-label={`${ev.title} bearbeiten`}
+                  onClick={() => open(ev)}
+                  className="self-start text-ink-soft hover:text-ink"
+                >
                   <Pencil className="size-4" />
                 </button>
               )}
@@ -49,7 +66,12 @@ export function EventsCard({ events, editable }: { events: BoardEvent[]; editabl
         </ul>
       )}
       {editable && (
-        <EventEditor key={editing.key} open={editing.open} item={editing.item} onOpenChange={(o) => setEditing((s) => ({ ...s, open: o }))} />
+        <EventEditor
+          key={editing.key}
+          open={editing.open}
+          item={editing.item}
+          onOpenChange={(o) => setEditing((s) => ({ ...s, open: o }))}
+        />
       )}
     </section>
   );

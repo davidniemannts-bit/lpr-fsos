@@ -10,7 +10,10 @@ export function NoAccess() {
         <p className="rounded-md bg-note-paper p-6 text-center font-hand text-2xl text-ink">
           Diesen Bereich sehen nur Admins.
         </p>
-        <Link to="/" className="mt-6 inline-flex items-center gap-1 rounded-full bg-note-paper px-3 py-1 text-sm font-bold text-ink shadow-sm">
+        <Link
+          to="/"
+          className="mt-6 inline-flex items-center gap-1 rounded-full bg-note-paper px-3 py-1 text-sm font-bold text-ink shadow-sm"
+        >
           <ArrowLeft className="size-4" /> Zum Brett
         </Link>
       </div>

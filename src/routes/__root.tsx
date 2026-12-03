@@ -84,10 +84,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Schwarzes Brett · Lernpartner:innenrat Friedensschule Osnabrück" },
-      { name: "description", content: "Das schwarze Brett des Lernpartner:innenrats der Friedensschule Osnabrück." },
+      {
+        name: "description",
+        content: "Das schwarze Brett des Lernpartner:innenrats der Friedensschule Osnabrück.",
+      },
       { name: "author", content: "Lernpartner:innenrat Friedensschule Osnabrück" },
       { property: "og:title", content: "Schwarzes Brett · Lernpartner:innenrat" },
-      { property: "og:description", content: "Das schwarze Brett des Lernpartner:innenrats der Friedensschule Osnabrück." },
+      {
+        property: "og:description",
+        content: "Das schwarze Brett des Lernpartner:innenrats der Friedensschule Osnabrück.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

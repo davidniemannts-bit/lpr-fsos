@@ -52,34 +52,58 @@ export function SettingsPanel() {
     <form onSubmit={submit} className="grid max-w-xl gap-4">
       <div className="space-y-1.5">
         <Label htmlFor="st-title">Titel des Bretts</Label>
-        <Input id="st-title" value={s.board_title} maxLength={60} onChange={(e) => setS({ ...s, board_title: e.target.value })} />
+        <Input
+          id="st-title"
+          value={s.board_title}
+          maxLength={60}
+          onChange={(e) => setS({ ...s, board_title: e.target.value })}
+        />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="st-sub">Untertitel</Label>
-        <Input id="st-sub" value={s.board_subtitle} maxLength={100} onChange={(e) => setS({ ...s, board_subtitle: e.target.value })} />
+        <Input
+          id="st-sub"
+          value={s.board_subtitle}
+          maxLength={100}
+          onChange={(e) => setS({ ...s, board_subtitle: e.target.value })}
+        />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="st-ann">Hinweis oben am Brett (leer = kein Hinweis)</Label>
-        <Textarea id="st-ann" rows={2} value={s.announcement} maxLength={300} onChange={(e) => setS({ ...s, announcement: e.target.value })} />
+        <Textarea
+          id="st-ann"
+          rows={2}
+          value={s.announcement}
+          maxLength={300}
+          onChange={(e) => setS({ ...s, announcement: e.target.value })}
+        />
       </div>
       <label className="flex items-center justify-between gap-3 rounded-lg bg-secondary px-3 py-2 text-sm">
         <span>
           <span className="font-semibold">Registrierung offen</span>
-          <span className="block text-xs text-ink-soft">Neue Leute können sich selbst ein Konto anlegen</span>
+          <span className="block text-xs text-ink-soft">
+            Neue Leute können sich selbst ein Konto anlegen
+          </span>
         </span>
         <Switch checked={s.signup_open} onCheckedChange={(v) => setS({ ...s, signup_open: v })} />
       </label>
       <label className="flex items-center justify-between gap-3 rounded-lg bg-secondary px-3 py-2 text-sm">
         <span>
           <span className="font-semibold">Anpinnen für alle</span>
-          <span className="block text-xs text-ink-soft">Normale Benutzer dürfen eigene Zettel anpinnen</span>
+          <span className="block text-xs text-ink-soft">
+            Normale Benutzer dürfen eigene Zettel anpinnen
+          </span>
         </span>
         <Switch checked={s.posting_open} onCheckedChange={(v) => setS({ ...s, posting_open: v })} />
       </label>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={save.isPending}>{save.isPending ? "Speichere …" : "Speichern"}</Button>
+        <Button type="submit" disabled={save.isPending}>
+          {save.isPending ? "Speichere …" : "Speichern"}
+        </Button>
         <Button asChild variant="outline">
-          <Link to="/kasten"><Inbox /> Kummerkasten öffnen</Link>
+          <Link to="/kasten">
+            <Inbox /> Kummerkasten öffnen
+          </Link>
         </Button>
       </div>
     </form>

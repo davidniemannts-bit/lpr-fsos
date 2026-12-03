@@ -22,7 +22,14 @@ type AuthState = {
 
 const AuthContext = createContext<AuthState | null>(null);
 
-const NONE = { isLpr: false, isAdmin: false, isPrimaryAdmin: false, isBanned: false, canEdit: false, canPost: false };
+const NONE = {
+  isLpr: false,
+  isAdmin: false,
+  isPrimaryAdmin: false,
+  isBanned: false,
+  canEdit: false,
+  canPost: false,
+};
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -89,7 +96,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, ...rights, ready, signOut }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, ...rights, ready, signOut }}>
+      {children}
+    </AuthContext.Provider>
   );
 }
 

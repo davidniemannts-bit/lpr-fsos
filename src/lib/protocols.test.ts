@@ -15,7 +15,7 @@ describe("Protokoll", () => {
 
   it("neue Themen sind noch nicht abgehakt, leere werden ignoriert", () => {
     const t = addTopic([], "  Schulhof  ", "a");
-    expect(t).toEqual([{ id: "a", text: "Schulhof", done: false }]);
+    expect(t).toEqual([{ id: "a", text: "Schulhof", done: false, description: "" }]);
     expect(addTopic(t, "   ")).toBe(t);
   });
 
@@ -32,11 +32,17 @@ describe("Protokoll", () => {
 
   it("liest gespeicherte Daten und füllt fehlende Rollen leer auf", () => {
     const p = parseProtocol({
-      id: "1", meeting_date: "2026-11-20", title: "", notes: "", updated_at: "",
-      roles: { vorsitz: "Lena" }, absent: [], topics: [{ id: "x", text: "A", done: true }],
+      id: "1",
+      meeting_date: "2026-11-20",
+      title: "",
+      notes: "",
+      updated_at: "",
+      roles: { vorsitz: "Lena" },
+      absent: [],
+      topics: [{ id: "x", text: "A", done: true, description: "" }],
     });
     expect(p.roles.vorsitz).toBe("Lena");
     expect(p.roles.zeit).toBe("");
-    expect(p.topics).toEqual([{ id: "x", text: "A", done: true }]);
+    expect(p.topics).toEqual([{ id: "x", text: "A", done: true, description: "" }]);
   });
 });

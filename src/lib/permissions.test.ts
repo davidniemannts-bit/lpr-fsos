@@ -20,7 +20,9 @@ describe("Beiträge", () => {
   });
   it("gesperrte und abgemeldete Personen dürfen nichts", () => {
     expect(canManagePost({ ...me, isBanned: true }, { created_by: "me" })).toBe(false);
-    expect(canManagePost({ userId: null, isAdmin: false, isBanned: false }, { created_by: null })).toBe(false);
+    expect(
+      canManagePost({ userId: null, isAdmin: false, isBanned: false }, { created_by: null }),
+    ).toBe(false);
   });
   it("nur Admins markieren als wichtig", () => {
     expect(canMarkImportant(me)).toBe(false);
@@ -40,7 +42,9 @@ describe("Benutzerverwaltung", () => {
     }
   });
   it("normale Benutzer können niemanden einschränken", () => {
-    expect(canRestrictUser({ userId: "me", isAdmin: false }, { id: "friend", isAdmin: false }, "ban")).toBe(false);
+    expect(
+      canRestrictUser({ userId: "me", isAdmin: false }, { id: "friend", isAdmin: false }, "ban"),
+    ).toBe(false);
   });
 });
 
@@ -49,6 +53,9 @@ describe("Freigabe-Postfach", () => {
     expect(usernameToEmail("Lena.M")).toBe("niemann.david+lena.m@outlook.de");
   });
   it("Anmeldung probiert neue und alte Adresse", () => {
-    expect(loginEmailsFor("tim")).toEqual(["niemann.david+tim@outlook.de", "tim@lpr-friedensschule.app"]);
+    expect(loginEmailsFor("tim")).toEqual([
+      "niemann.david+tim@outlook.de",
+      "tim@lpr-friedensschule.app",
+    ]);
   });
 });

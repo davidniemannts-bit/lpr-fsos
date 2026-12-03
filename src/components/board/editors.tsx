@@ -28,12 +28,19 @@ import {
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
 
-type EditorProps<T> = { open: boolean; onOpenChange: (open: boolean) => void; item?: T | undefined };
+type EditorProps<T> = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  item?: T | undefined;
+};
 
 function useSaver(onDone: () => void) {
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
-  async function run(action: () => PromiseLike<{ error: { message: string } | null }>, msg: string) {
+  async function run(
+    action: () => PromiseLike<{ error: { message: string } | null }>,
+    msg: string,
+  ) {
     setBusy(true);
     const { error } = await action();
     setBusy(false);
@@ -78,7 +85,13 @@ function EditorShell({
           {children}
           <DialogFooter className="gap-2 sm:justify-between">
             {onDelete ? (
-              <Button type="button" variant="ghost" className="text-destructive" onClick={onDelete} disabled={busy}>
+              <Button
+                type="button"
+                variant="ghost"
+                className="text-destructive"
+                onClick={onDelete}
+                disabled={busy}
+              >
                 Abhängen
               </Button>
             ) : (
@@ -105,8 +118,17 @@ export function PostEditor({ open, onOpenChange, item }: EditorProps<Post>) {
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (!title.trim()) { toast.error("Bitte gib eine Überschrift ein."); return; }
-    const values = { title: title.trim(), body: body.trim(), category, color, ...(isAdmin ? { pinned } : {}) };
+    if (!title.trim()) {
+      toast.error("Bitte gib eine Überschrift ein.");
+      return;
+    }
+    const values = {
+      title: title.trim(),
+      body: body.trim(),
+      category,
+      color,
+      ...(isAdmin ? { pinned } : {}),
+    };
     run(
       () =>
         item
@@ -123,16 +145,31 @@ export function PostEditor({ open, onOpenChange, item }: EditorProps<Post>) {
       title={item ? "Zettel bearbeiten" : "Neuer Zettel"}
       description="Neuigkeiten, Aushänge, Gesuche – alles, was alle wissen sollen."
       onSubmit={submit}
-      onDelete={item ? () => run(() => supabase.from("posts").delete().eq("id", item.id), "Zettel abgehängt") : undefined}
+      onDelete={
+        item
+          ? () => run(() => supabase.from("posts").delete().eq("id", item.id), "Zettel abgehängt")
+          : undefined
+      }
       busy={busy}
     >
       <div className="space-y-1.5">
         <Label htmlFor="post-title">Überschrift</Label>
-        <Input id="post-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
+        <Input
+          id="post-title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          maxLength={120}
+        />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="post-body">Text</Label>
-        <Textarea id="post-body" rows={5} value={body} onChange={(e) => setBody(e.target.value)} maxLength={1500} />
+        <Textarea
+          id="post-body"
+          rows={5}
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          maxLength={1500}
+        />
       </div>
       <div className="space-y-1.5">
         <Label>Art</Label>
@@ -144,7 +181,9 @@ export function PostEditor({ open, onOpenChange, item }: EditorProps<Post>) {
               onClick={() => setCategory(c)}
               className={cn(
                 "rounded-full border px-3 py-1 text-sm font-semibold transition-colors",
-                category === c ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-secondary",
+                category === c
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card hover:bg-secondary",
               )}
             >
               {CATEGORIES[c]}
@@ -194,7 +233,10 @@ export function EventEditor({ open, onOpenChange, item }: EditorProps<BoardEvent
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (!title.trim() || !startsAt) { toast.error("Bitte Titel und Datum angeben."); return; }
+    if (!title.trim() || !startsAt) {
+      toast.error("Bitte Titel und Datum angeben.");
+      return;
+    }
     const values = {
       title: title.trim(),
       starts_at: new Date(startsAt).toISOString(),
@@ -217,26 +259,50 @@ export function EventEditor({ open, onOpenChange, item }: EditorProps<BoardEvent
       title={item ? "Termin bearbeiten" : "Neuer Termin"}
       description="Sitzungen, Aktionen und alles, was im Kalender stehen sollte."
       onSubmit={submit}
-      onDelete={item ? () => run(() => supabase.from("events").delete().eq("id", item.id), "Termin entfernt") : undefined}
+      onDelete={
+        item
+          ? () => run(() => supabase.from("events").delete().eq("id", item.id), "Termin entfernt")
+          : undefined
+      }
       busy={busy}
     >
       <div className="space-y-1.5">
         <Label htmlFor="ev-title">Was?</Label>
-        <Input id="ev-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
+        <Input
+          id="ev-title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          maxLength={120}
+        />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="ev-date">Wann?</Label>
-          <Input id="ev-date" type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
+          <Input
+            id="ev-date"
+            type="datetime-local"
+            value={startsAt}
+            onChange={(e) => setStartsAt(e.target.value)}
+          />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="ev-loc">Wo?</Label>
-          <Input id="ev-loc" value={location} onChange={(e) => setLocation(e.target.value)} maxLength={80} />
+          <Input
+            id="ev-loc"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            maxLength={80}
+          />
         </div>
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="ev-desc">Notiz</Label>
-        <Input id="ev-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} />
+        <Input
+          id="ev-desc"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          maxLength={200}
+        />
       </div>
     </EditorShell>
   );
@@ -251,7 +317,10 @@ export function MemberEditor({ open, onOpenChange, item }: EditorProps<Member>) 
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (!name.trim()) { toast.error("Bitte einen Namen angeben."); return; }
+    if (!name.trim()) {
+      toast.error("Bitte einen Namen angeben.");
+      return;
+    }
     const values = {
       name: name.trim(),
       role_title: roleTitle.trim(),
@@ -274,7 +343,11 @@ export function MemberEditor({ open, onOpenChange, item }: EditorProps<Member>) 
       title={item ? "Mitglied bearbeiten" : "Neues Ratsmitglied"}
       description="Wer sitzt im Lernpartner:innenrat und kümmert sich um was?"
       onSubmit={submit}
-      onDelete={item ? () => run(() => supabase.from("council_members").delete().eq("id", item.id), "Entfernt") : undefined}
+      onDelete={
+        item
+          ? () => run(() => supabase.from("council_members").delete().eq("id", item.id), "Entfernt")
+          : undefined
+      }
       busy={busy}
     >
       <div className="space-y-1.5">
@@ -284,16 +357,32 @@ export function MemberEditor({ open, onOpenChange, item }: EditorProps<Member>) 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="m-role">Aufgabe</Label>
-          <Input id="m-role" placeholder="z. B. Sprecherin" value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} maxLength={40} />
+          <Input
+            id="m-role"
+            placeholder="z. B. Sprecherin"
+            value={roleTitle}
+            onChange={(e) => setRoleTitle(e.target.value)}
+            maxLength={40}
+          />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="m-class">Jahrgang / Gruppe</Label>
-          <Input id="m-class" value={classGroup} onChange={(e) => setClassGroup(e.target.value)} maxLength={40} />
+          <Input
+            id="m-class"
+            value={classGroup}
+            onChange={(e) => setClassGroup(e.target.value)}
+            maxLength={40}
+          />
         </div>
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="m-sort">Reihenfolge (kleine Zahl = weiter oben)</Label>
-        <Input id="m-sort" type="number" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} />
+        <Input
+          id="m-sort"
+          type="number"
+          value={sortOrder}
+          onChange={(e) => setSortOrder(e.target.value)}
+        />
       </div>
     </EditorShell>
   );

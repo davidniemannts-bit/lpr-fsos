@@ -28,7 +28,10 @@ export const Route = createFileRoute("/_authenticated/protokolle/$id")({
   head: () => ({
     meta: [
       { title: "Protokoll · LPR Friedensschule Osnabrück" },
-      { name: "description", content: "Sitzungsprotokoll des Lernpartner:innenrats der Friedensschule Osnabrück." },
+      {
+        name: "description",
+        content: "Sitzungsprotokoll des Lernpartner:innenrats der Friedensschule Osnabrück.",
+      },
       { property: "og:title", content: "Protokoll · LPR Friedensschule" },
       { property: "og:description", content: "Interner Bereich des Lernpartner:innenrats." },
       { property: "og:type", content: "website" },
@@ -42,7 +45,11 @@ export const Route = createFileRoute("/_authenticated/protokolle/$id")({
 const protocolQuery = (id: string) => ({
   queryKey: ["protocols", id],
   queryFn: async () => {
-    const { data, error } = await supabase.from("protocols").select(PROTOCOL_SELECT).eq("id", id).maybeSingle();
+    const { data, error } = await supabase
+      .from("protocols")
+      .select(PROTOCOL_SELECT)
+      .eq("id", id)
+      .maybeSingle();
     if (error) throw error;
     return data ? parseProtocol(data) : null;
   },
@@ -96,7 +103,12 @@ function ProtocolPage() {
 type SaveState = "saved" | "dirty" | "saving" | "error";
 
 function xmlEscape(value: string) {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&apos;");
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 }
 
 function protocolSvg(protocol: Protocol) {
@@ -105,42 +117,115 @@ function protocolSvg(protocol: Protocol) {
   const contentWidth = width - margin * 2;
   const elements: string[] = [];
   let y = 100;
-  const text = (value: string, x: number, top: number, size = 28, weight = 400, color = "#20251f") => {
+  const text = (
+    value: string,
+    x: number,
+    top: number,
+    size = 28,
+    weight = 400,
+    color = "#20251f",
+  ) => {
     const lines = (value || "–").split("\n").flatMap((line) => {
       const words = line.split(/\s+/);
       const result: string[] = [];
       let current = "";
       for (const word of words) {
         const next = current ? current + " " + word : word;
-        if (next.length > 78 && current) { result.push(current); current = word; } else current = next;
+        if (next.length > 78 && current) {
+          result.push(current);
+          current = word;
+        } else current = next;
       }
       result.push(current);
       return result;
     });
-    lines.forEach((line, index) => elements.push("<text x=\"" + x + "\" y=\"" + (top + index * (size * 1.45)) + "\" font-family=\"Arial, sans-serif\" font-size=\"" + size + "\" font-weight=\"" + weight + "\" fill=\"" + color + "\">" + xmlEscape(line) + "</text>"));
+    lines.forEach((line, index) =>
+      elements.push(
+        '<text x="' +
+          x +
+          '" y="' +
+          (top + index * (size * 1.45)) +
+          '" font-family="Arial, sans-serif" font-size="' +
+          size +
+          '" font-weight="' +
+          weight +
+          '" fill="' +
+          color +
+          '">' +
+          xmlEscape(line) +
+          "</text>",
+      ),
+    );
     return lines.length * size * 1.45;
   };
   const panel = (title: string, color: string, rows: string[]) => {
     const start = y;
     y += 54;
-    elements.push("<rect x=\"" + margin + "\" y=\"" + start + "\" width=\"" + contentWidth + "\" height=\"" + (Math.max(150, rows.reduce((n, row) => n + (Math.ceil(Math.max(1, row.length) / 78) * 42) + 18, 0) + 92)) + "\" rx=\"12\" fill=\"" + color + "\" />");
+    elements.push(
+      '<rect x="' +
+        margin +
+        '" y="' +
+        start +
+        '" width="' +
+        contentWidth +
+        '" height="' +
+        Math.max(
+          150,
+          rows.reduce((n, row) => n + Math.ceil(Math.max(1, row.length) / 78) * 42 + 18, 0) + 92,
+        ) +
+        '" rx="12" fill="' +
+        color +
+        '" />',
+    );
     text(title, margin + 34, y + 8, 34, 700);
     y += 66;
-    for (const row of rows) { y += text(row, margin + 38, y, 25, 400) + 12; }
+    for (const row of rows) {
+      y += text(row, margin + 38, y, 25, 400) + 12;
+    }
     y = Math.max(y + 34, start + 180);
   };
-  elements.push("<rect width=\"100%\" height=\"100%\" fill=\"#f7f7f2\" />");
+  elements.push('<rect width="100%" height="100%" fill="#f7f7f2" />');
   text("LPR · FRIEDENSSCHULE OSNABRÜCK", margin, y, 20, 700, "#52604f");
   y += 58;
   y += text(protocol.title || "LPR-Sitzung", margin, y, 48, 700) + 12;
   text("Sitzung am " + formatMeetingDate(protocol.meeting_date), margin, y, 24, 400, "#59645a");
   y += 70;
-  panel("Rollen", "#f4e9b9", PROTOCOL_ROLES.map((role) => role.label + ": " + (protocol.roles[role.key] || "–")));
-  panel("Abwesende", "#f4dce0", [protocol.absent.length ? protocol.absent.join(", ") : "Keine eingetragen"]);
-  panel("Themen", "#dcebd8", protocol.topics.length ? protocol.topics.map((topic) => (topic.done ? "✓ " : "○ ") + topic.text + (topic.done ? " (erledigt)" : " (offen)") + (topic.description ? "\n" + topic.description : "")) : ["Noch keine Themen"]);
+  panel(
+    "Rollen",
+    "#f4e9b9",
+    PROTOCOL_ROLES.map((role) => role.label + ": " + (protocol.roles[role.key] || "–")),
+  );
+  panel("Abwesende", "#f4dce0", [
+    protocol.absent.length ? protocol.absent.join(", ") : "Keine eingetragen",
+  ]);
+  panel(
+    "Themen",
+    "#dcebd8",
+    protocol.topics.length
+      ? protocol.topics.map(
+          (topic) =>
+            (topic.done ? "✓ " : "○ ") +
+            topic.text +
+            (topic.done ? " (erledigt)" : " (offen)") +
+            (topic.description ? "\n" + topic.description : ""),
+        )
+      : ["Noch keine Themen"],
+  );
   panel("Notizen", "#ffffff", [protocol.notes || "Keine Notizen"]);
   const height = y + 60;
-  return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + width + "\" height=\"" + height + "\" viewBox=\"0 0 " + width + " " + height + "\">" + elements.join("") + "</svg>";
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+    width +
+    '" height="' +
+    height +
+    '" viewBox="0 0 ' +
+    width +
+    " " +
+    height +
+    '">' +
+    elements.join("") +
+    "</svg>"
+  );
 }
 function ProtocolEditor({ initial }: { initial: Protocol }) {
   const { canEdit } = useAuth();
@@ -235,7 +320,9 @@ function ProtocolEditor({ initial }: { initial: Protocol }) {
           <div className="min-w-0 flex-1">
             <p className="font-hand text-2xl text-pin">Protokoll</p>
             {ro ? (
-              <h1 className="font-display text-3xl font-extrabold leading-tight">{p.title || "LPR-Sitzung"}</h1>
+              <h1 className="font-display text-3xl font-extrabold leading-tight">
+                {p.title || "LPR-Sitzung"}
+              </h1>
             ) : (
               <input
                 aria-label="Titel der Sitzung"
@@ -251,7 +338,9 @@ function ProtocolEditor({ initial }: { initial: Protocol }) {
                 <span>{formatMeetingDate(p.meeting_date)}</span>
               ) : (
                 <>
-                  <Label htmlFor="meeting-date" className="text-ink-soft">Sitzung am</Label>
+                  <Label htmlFor="meeting-date" className="text-ink-soft">
+                    Sitzung am
+                  </Label>
                   <Input
                     id="meeting-date"
                     type="date"
@@ -307,7 +396,9 @@ function ProtocolEditor({ initial }: { initial: Protocol }) {
                       }, "image/png");
                     } catch (error) {
                       URL.revokeObjectURL(url);
-                      toast.error("PNG-Export fehlgeschlagen", { description: error instanceof Error ? error.message : "Unbekannter Fehler" });
+                      toast.error("PNG-Export fehlgeschlagen", {
+                        description: error instanceof Error ? error.message : "Unbekannter Fehler",
+                      });
                       setExportingPng(false);
                     }
                   };
@@ -318,7 +409,9 @@ function ProtocolEditor({ initial }: { initial: Protocol }) {
                   };
                   image.src = url;
                 } catch (error) {
-                  toast.error("PNG-Export fehlgeschlagen", { description: error instanceof Error ? error.message : "Unbekannter Fehler" });
+                  toast.error("PNG-Export fehlgeschlagen", {
+                    description: error instanceof Error ? error.message : "Unbekannter Fehler",
+                  });
                   setExportingPng(false);
                 }
               }}
@@ -337,7 +430,9 @@ function ProtocolEditor({ initial }: { initial: Protocol }) {
           <div className="mt-4 space-y-3">
             {PROTOCOL_ROLES.map((r) => (
               <div key={r.key} className="grid grid-cols-[minmax(0,10rem)_1fr] items-center gap-3">
-                <Label htmlFor={`role-${r.key}`} className="font-bold">{r.label}</Label>
+                <Label htmlFor={`role-${r.key}`} className="font-bold">
+                  {r.label}
+                </Label>
                 {ro ? (
                   <span className="min-h-9 py-1.5">{p.roles[r.key] || "–"}</span>
                 ) : (
@@ -360,7 +455,9 @@ function ProtocolEditor({ initial }: { initial: Protocol }) {
         <AbsentBlock
           absent={p.absent}
           readOnly={ro}
-          suggestions={memberNames.filter((n) => !p.absent.some((a) => a.toLowerCase() === n.toLowerCase()))}
+          suggestions={memberNames.filter(
+            (n) => !p.absent.some((a) => a.toLowerCase() === n.toLowerCase()),
+          )}
           onChange={(absent) => set({ absent })}
         />
       </div>
@@ -371,12 +468,17 @@ function ProtocolEditor({ initial }: { initial: Protocol }) {
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-hand text-4xl leading-none">Themen</h2>
           <span className="text-sm font-semibold text-ink-soft">
-            {p.topics.length === 0 ? "Noch keine Themen" : `${openTopics} offen · ${p.topics.length - openTopics} erledigt`}
+            {p.topics.length === 0
+              ? "Noch keine Themen"
+              : `${openTopics} offen · ${p.topics.length - openTopics} erledigt`}
           </span>
         </div>
         <div className="mt-4 space-y-4">
           {p.topics.map((t) => (
-            <article key={t.id} className="overflow-hidden rounded-lg border border-ink/15 bg-note-paper/70">
+            <article
+              key={t.id}
+              className="overflow-hidden rounded-lg border border-ink/15 bg-note-paper/70"
+            >
               <div className="flex min-w-0 items-center gap-3 bg-ink/5 px-3 py-3">
                 <Checkbox
                   aria-label={`${t.text} abhaken`}
@@ -385,13 +487,24 @@ function ProtocolEditor({ initial }: { initial: Protocol }) {
                   onCheckedChange={() => set({ topics: toggleTopic(p.topics, t.id) })}
                 />
                 {ro ? (
-                  <h3 className={cn("min-w-0 flex-1 font-bold", t.done && "text-ink-soft line-through")}>{t.text}</h3>
+                  <h3
+                    className={cn(
+                      "min-w-0 flex-1 font-bold",
+                      t.done && "text-ink-soft line-through",
+                    )}
+                  >
+                    {t.text}
+                  </h3>
                 ) : (
                   <input
                     aria-label="Thema"
                     value={t.text}
                     onChange={(e) =>
-                      set({ topics: p.topics.map((x) => (x.id === t.id ? { ...x, text: e.target.value } : x)) })
+                      set({
+                        topics: p.topics.map((x) =>
+                          x.id === t.id ? { ...x, text: e.target.value } : x,
+                        ),
+                      })
                     }
                     className={cn(
                       "min-w-0 flex-1 rounded bg-transparent px-1 font-bold outline-none ring-ring focus-visible:ring-2",
@@ -411,14 +524,20 @@ function ProtocolEditor({ initial }: { initial: Protocol }) {
                 )}
               </div>
               {ro ? (
-                <p className="min-h-12 whitespace-pre-wrap px-4 py-3 text-sm">{t.description || "Keine Beschreibung eingetragen."}</p>
+                <p className="min-h-12 whitespace-pre-wrap px-4 py-3 text-sm">
+                  {t.description || "Keine Beschreibung eingetragen."}
+                </p>
               ) : (
                 <Textarea
                   aria-label={`Beschreibung zu ${t.text || "Thema"}`}
                   rows={3}
                   value={t.description}
                   onChange={(e) =>
-                    set({ topics: p.topics.map((x) => (x.id === t.id ? { ...x, description: e.target.value } : x)) })
+                    set({
+                      topics: p.topics.map((x) =>
+                        x.id === t.id ? { ...x, description: e.target.value } : x,
+                      ),
+                    })
                   }
                   placeholder="Beschreibung, Gesprächsverlauf und Ergebnisse zu diesem Thema …"
                   className="min-h-20 resize-y rounded-none border-0 bg-transparent shadow-none focus-visible:ring-2 focus-visible:ring-inset"
@@ -427,7 +546,13 @@ function ProtocolEditor({ initial }: { initial: Protocol }) {
             </article>
           ))}
         </div>
-        {!ro && <AddRow placeholder="Neues Thema …" label="Thema hinzufügen" onAdd={(text) => set({ topics: addTopic(p.topics, text) })} />}
+        {!ro && (
+          <AddRow
+            placeholder="Neues Thema …"
+            label="Thema hinzufügen"
+            onAdd={(text) => set({ topics: addTopic(p.topics, text) })}
+          />
+        )}
       </section>
 
       {/* Notizen */}
@@ -450,7 +575,12 @@ function ProtocolEditor({ initial }: { initial: Protocol }) {
 
       {!ro && (
         <div className="flex justify-end print:hidden">
-          <Button type="button" variant="ghost" className="bg-note-paper/80 text-destructive" onClick={remove}>
+          <Button
+            type="button"
+            variant="ghost"
+            className="bg-note-paper/80 text-destructive"
+            onClick={remove}
+          >
             <Trash2 /> Protokoll löschen
           </Button>
         </div>
@@ -460,13 +590,20 @@ function ProtocolEditor({ initial }: { initial: Protocol }) {
 }
 
 function SaveBadge({ status }: { status: SaveState }) {
-  const text = { saved: "Gespeichert", dirty: "Änderungen …", saving: "Speichert …", error: "Nicht gespeichert" }[status];
+  const text = {
+    saved: "Gespeichert",
+    dirty: "Änderungen …",
+    saving: "Speichert …",
+    error: "Nicht gespeichert",
+  }[status];
   return (
     <span
       role="status"
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold",
-        status === "error" ? "bg-destructive text-destructive-foreground" : "bg-secondary text-ink-soft",
+        status === "error"
+          ? "bg-destructive text-destructive-foreground"
+          : "bg-secondary text-ink-soft",
       )}
     >
       {status === "saved" && <Check className="size-3" />}
@@ -497,7 +634,10 @@ function AbsentBlock({
       ) : (
         <ul className="mt-4 flex flex-wrap gap-2">
           {absent.map((name) => (
-            <li key={name} className="inline-flex items-center gap-1 rounded-full bg-note-paper px-3 py-1 text-sm font-bold shadow-sm">
+            <li
+              key={name}
+              className="inline-flex items-center gap-1 rounded-full bg-note-paper px-3 py-1 text-sm font-bold shadow-sm"
+            >
               {name}
               {!readOnly && (
                 <button
@@ -515,10 +655,17 @@ function AbsentBlock({
       )}
       {!readOnly && (
         <>
-          <AddRow placeholder="Name …" label="Person hinzufügen" list="lpr-members" onAdd={(n) => onChange(addAbsent(absent, n))} />
+          <AddRow
+            placeholder="Name …"
+            label="Person hinzufügen"
+            list="lpr-members"
+            onAdd={(n) => onChange(addAbsent(absent, n))}
+          />
           {suggestions.length > 0 && (
             <div className="mt-3 print:hidden">
-              <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">Aus dem Rat</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                Aus dem Rat
+              </p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {suggestions.map((n) => (
                   <button

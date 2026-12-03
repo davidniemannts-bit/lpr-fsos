@@ -29,7 +29,9 @@ export const NOTE_COLORS = {
 export type NoteColor = keyof typeof NOTE_COLORS;
 
 export function noteColorClass(color: string) {
-  return (NOTE_COLORS as Record<string, { className: string }>)[color]?.className ?? "bg-note-yellow";
+  return (
+    (NOTE_COLORS as Record<string, { className: string }>)[color]?.className ?? "bg-note-yellow"
+  );
 }
 
 export const TILTS = ["tilt-1", "tilt-2", "tilt-3", "tilt-4"] as const;
