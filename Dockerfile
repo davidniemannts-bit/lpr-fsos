@@ -19,6 +19,8 @@ FROM node:22-alpine AS runner
 ENV NODE_ENV=production
 ENV PORT=8080
 ENV HOST=0.0.0.0
+ENV NITRO_PORT=8080
+ENV NITRO_HOST=0.0.0.0
 WORKDIR /app
 
 COPY --from=build --chown=node:node /app/.output ./.output
