@@ -64,6 +64,13 @@
       "when": 1796199108990,
       "tag": "0008_primary_admin_manages_admin_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796373639202,
+      "tag": "0009_harden_function_execute_grants",
+      "breakpoints": true
     }
   ]
 }
