@@ -30,3 +30,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Store external survey attachments as versioned, schema-validated payloads in existing posts so their ownership and admin RLS rules remain authoritative; render only allowlisted HTTPS form URLs, never pasted HTML or scripts.
+
+- Embedding: CSP frame-ancestors in src/server.ts allowlists os.lpr.prod.page plus Lovable editor hosts; add new embedding sites there.

@@ -47,12 +47,29 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
+// Erlaubt das Einbetten (iframe) nur auf der eigenen Seite, os.lpr.prod.page und im Lovable-Editor.
+const FRAME_ANCESTORS =
+  "frame-ancestors 'self' https://os.lpr.prod.page https://lovable.dev https://*.lovable.dev https://*.lovable.app";
+
+function withFrameAncestors(response: Response): Response {
+  try {
+    response.headers.set("content-security-policy", FRAME_ANCESTORS);
+    response.headers.delete("x-frame-options");
+    return response;
+  } catch {
+    const headers = new Headers(response.headers);
+    headers.set("content-security-policy", FRAME_ANCESTORS);
+    headers.delete("x-frame-options");
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  }
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return withFrameAncestors(await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
