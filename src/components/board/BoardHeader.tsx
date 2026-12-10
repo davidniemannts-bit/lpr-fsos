@@ -10,7 +10,7 @@ export function BoardHeader({
   title?: string | undefined;
   subtitle?: string | undefined;
 }) {
-  const { user, isAdmin, isLpr, signOut } = useAuth();
+  const { user, isAdmin, features, signOut } = useAuth();
   const name =
     (user?.user_metadata?.["display_name"] as string | undefined) ??
     (user?.user_metadata?.["username"] as string | undefined);
@@ -65,7 +65,7 @@ export function BoardHeader({
           <span className="mr-1 w-full text-sm opacity-85 sm:w-auto">
             Hallo {name}!{isAdmin && " · Admin"}
           </span>
-          {isLpr && (
+          {(features.inbox || features.staff) && (
             <Button asChild variant="secondary" size="sm">
               <Link to="/nachrichten">
                 <MessageCircle /> Nachrichten

@@ -32,3 +32,4 @@ use the editor.
 - Store external survey attachments as versioned, schema-validated payloads in existing posts so their ownership and admin RLS rules remain authoritative; render only allowlisted HTTPS form URLs, never pasted HTML or scripts.
 
 - Embedding: CSP frame-ancestors in src/server.ts allowlists os.lpr.prod.page plus Lovable editor hosts; add new embedding sites there.
+- Individual function permissions live in a protected user_feature_permissions table; authenticated RPCs and RLS enforce them while admin accounts remain unrestricted, so UI switches cannot bypass ownership or private-message visibility.

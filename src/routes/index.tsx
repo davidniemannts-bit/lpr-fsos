@@ -43,10 +43,9 @@ type Filter = "alle" | Category;
 
 function Index() {
   const { data } = useSuspenseQuery(boardQuery);
-  const { user, canEdit, canPost, isAdmin, isBanned, ready } = useAuth();
-  const editable = Boolean(user && canEdit);
+  const { user, features, canPost, isAdmin, isBanned, ready } = useAuth();
   const viewer = { userId: user?.id ?? null, isAdmin, isBanned };
-  const mayManage = (p: Post) => canManagePost(viewer, p);
+  const mayManage = (p: Post) => canManagePost(viewer, p) && (decodeSurvey(p.body) ? features.surveys : features.posts);
   const [filter, setFilter] = useState<Filter>("alle");
   const [showFeedbackInfo, setShowFeedbackInfo] = useState(false);
 
@@ -203,12 +202,12 @@ function Index() {
                   {f === "alle" ? "Alles" : CATEGORIES[f]}
                 </button>
               ))}
-              {user && canPost && (
+              {user && canPost && features.surveys && (
                 <Button type="button" variant="secondary" size="sm" onClick={() => openSurvey()}>
                   <ListChecks /> Umfrage einbinden
                 </Button>
               )}
-              {user && canPost && (
+              {user && canPost && features.posts && (
                 <button
                   type="button"
                   onClick={() => openEditor()}
@@ -238,8 +237,8 @@ function Index() {
           </div>
 
           <aside className="space-y-10">
-            <EventsCard events={data.events} editable={editable} />
-            <CouncilCard members={data.members} editable={editable} />
+            <EventsCard events={data.events} editable={Boolean(user && features.events)} />
+            <CouncilCard members={data.members} editable={Boolean(user && features.council)} />
           </aside>
         </div>
 

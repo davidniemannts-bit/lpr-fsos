@@ -43,7 +43,8 @@ export const protocolListQuery = {
 const NOTE_BG = ["bg-note-yellow", "bg-note-blue", "bg-note-green", "bg-note-pink"] as const;
 
 function ProtocolListPage() {
-  const { canEdit } = useAuth();
+  const { features } = useAuth();
+  const canEdit = features.protocols;
   const navigate = useNavigate();
   const { data, isLoading, error } = useQuery(protocolListQuery);
   const [busy, setBusy] = useState(false);

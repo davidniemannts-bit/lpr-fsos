@@ -228,7 +228,8 @@ function protocolSvg(protocol: Protocol) {
   );
 }
 function ProtocolEditor({ initial }: { initial: Protocol }) {
-  const { canEdit } = useAuth();
+  const { features } = useAuth();
+  const canEdit = features.protocols;
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { data: board } = useQuery(boardQuery);

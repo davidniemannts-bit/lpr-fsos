@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { featureInput, resolveFeatures, type FeatureRights, type UserFeature } from "./user-features";
 import { canRestrictUser } from "./permissions";
 import { USERNAME_PATTERN, normalizeUsername, usernameToEmail } from "./username";
 
@@ -53,6 +54,7 @@ export type AdminUser = {
   banReason: string;
   adminCandidate: boolean;
   isSelf: boolean;
+  features: FeatureRights;
 };
 
 export const listUsers = createServerFn({ method: "POST" })
@@ -60,14 +62,16 @@ export const listUsers = createServerFn({ method: "POST" })
   .handler(async ({ context }): Promise<AdminUser[]> => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [authUsers, profiles, roles, bans, candidates] = await Promise.all([
+    const [authUsers, profiles, roles, bans, candidates, featureRows] = await Promise.all([
       supabaseAdmin.auth.admin.listUsers({ perPage: 1000 }),
-      context.supabase.from("profiles").select("id, username, display_name"),
+      context.supabase.from("profiles").select("id, username, display_name, lpr_confirmed"),
       context.supabase.from("user_roles").select("user_id, role"),
       context.supabase.from("user_bans").select("user_id, reason"),
       context.supabase.rpc("admin_candidates"),
+      context.supabase.from("user_feature_permissions").select("user_id, feature, enabled").limit(10000),
     ]);
-    if (authUsers.error) throw new Error(authUsers.error.message);
+    const error = authUsers.error ?? profiles.error ?? roles.error ?? bans.error ?? candidates.error ?? featureRows.error;
+    if (error) throw new Error(error.message);
     const profileById = new Map((profiles.data ?? []).map((p) => [p.id, p]));
     const banById = new Map((bans.data ?? []).map((b) => [b.user_id, b.reason]));
     const candidateIds = new Set((candidates.data as string[] | null) ?? []);
@@ -91,6 +95,7 @@ export const listUsers = createServerFn({ method: "POST" })
           banReason: banById.get(u.id) ?? "",
           adminCandidate: candidateIds.has(u.id) && !r.includes("admin"),
           isSelf: u.id === context.userId,
+          features: resolveFeatures(Boolean(p?.lpr_confirmed), r.includes("admin"), r.includes("rat"), banById.has(u.id), Object.fromEntries((featureRows.data ?? []).filter((row) => row.user_id === u.id).map((row) => [row.feature, row.enabled])) as Partial<FeatureRights>),
         };
       })
       .sort(
@@ -274,6 +279,15 @@ export const renameUser = createServerFn({ method: "POST" })
       .from("profiles")
       .update({ display_name: data.displayName })
       .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const setUserFeature = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { id: string; feature: UserFeature; on: boolean }) => featureInput.parse(input))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("set_user_feature", { _target: data.id, _feature: data.feature, _enabled: data.on });
     if (error) throw new Error(error.message);
     return { ok: true };
   });

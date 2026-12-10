@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/nachrichten")({
   head: () => ({
-    meta: [{ title: "Nachrichten · LPR Friedensschule" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Nachrichten · LPR Friedensschule" }, { name: "description", content: "Interner Posteingang und Mitarbeitenden-Chat des LPR." }, { property: "og:title", content: "Nachrichten · LPR Friedensschule" }, { property: "og:description", content: "Private Nachrichten und gemeinsamer Mitarbeitenden-Chat." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }],
   }),
   component: MessagesPage,
 });
@@ -32,7 +32,7 @@ type InboxMessage = {
 type StaffMessage = { id: string; sender_id: string; body: string; created_at: string };
 
 function MessagesPage() {
-  const { user, isLpr, canEdit, isAdmin, ready } = useAuth();
+  const { user, isLpr, features, ready } = useAuth();
   const [mode, setMode] = useState<Mode>("inbox");
   const [recipient, setRecipient] = useState("");
   const [subject, setSubject] = useState("");
@@ -42,7 +42,7 @@ function MessagesPage() {
 
   const people = useQuery({
     queryKey: ["internal-directory"],
-    enabled: Boolean(user && isLpr),
+    enabled: Boolean(user && isLpr && (features.inbox || features.staff)),
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_internal_directory");
       if (error) throw error;
@@ -61,13 +61,14 @@ function MessagesPage() {
   }, [people.data, user?.id]);
   const inbox = useQuery({
     queryKey: ["internal-inbox", user?.id],
-    enabled: Boolean(user && isLpr),
+    enabled: Boolean(user && isLpr && features.inbox),
     refetchInterval: 10000,
     queryFn: async () => {
+      if (!user) return [];
       const { data, error } = await supabase
         .from("inbox_messages")
         .select("*")
-        .or(`sender_id.eq.${user!.id},recipient_id.eq.${user!.id}`)
+        .or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as InboxMessage[];
@@ -75,7 +76,7 @@ function MessagesPage() {
   });
   const staff = useQuery({
     queryKey: ["staff-chat"],
-    enabled: Boolean(user && isLpr && (canEdit || isAdmin)),
+    enabled: Boolean(user && isLpr && features.staff),
     refetchInterval: 5000,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -89,6 +90,7 @@ function MessagesPage() {
   });
   const sendInbox = useMutation({
     mutationFn: async () => {
+      if (!user || !features.inbox) throw new Error("Der Posteingang ist für dein Konto ausgeschaltet.");
       const target = people.data?.find(
         (p) =>
           p.username?.toLowerCase() ===
@@ -98,9 +100,9 @@ function MessagesPage() {
             .replace(/@lpr-friedensschule\.app$/, ""),
       );
       if (!target) throw new Error("Diese interne Adresse wurde nicht gefunden.");
-      if (target.id === user!.id) throw new Error("Du kannst dir selbst keine Nachricht senden.");
+      if (target.id === user.id) throw new Error("Du kannst dir selbst keine Nachricht senden.");
       const { error } = await supabase.from("inbox_messages").insert({
-        sender_id: user!.id,
+        sender_id: user.id,
         recipient_id: target.id,
         subject: subject.trim(),
         body: body.trim(),
@@ -119,9 +121,10 @@ function MessagesPage() {
   });
   const sendStaff = useMutation({
     mutationFn: async () => {
+      if (!user || !features.staff) throw new Error("Der Chat ist für dein Konto ausgeschaltet.");
       const { error } = await supabase
         .from("staff_chat_messages")
-        .insert({ sender_id: user!.id, body: chatBody.trim() });
+        .insert({ sender_id: user.id, body: chatBody.trim() });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -140,12 +143,13 @@ function MessagesPage() {
   };
 
   if (!ready) return null;
-  if (!isLpr || !user)
+  if (!isLpr || !user || (!features.inbox && !features.staff))
     return (
       <main className="mx-auto max-w-3xl p-8">
         Dieser Bereich ist nur für bestätigte LPR-Konten zugänglich. <Link to="/">Zurück</Link>
       </main>
     );
+  const activeMode = mode === "staff" && features.staff || !features.inbox ? "staff" : "inbox";
   const received = inbox.data?.filter((m) => m.recipient_id === user.id) ?? [];
   const unread = received.filter((m) => !m.read_at).length;
 
@@ -160,16 +164,16 @@ function MessagesPage() {
           <ArrowLeft className="size-4" /> Zum Brett
         </Link>
         <div className="mt-5 flex flex-wrap gap-2">
-          <Button
-            variant={mode === "inbox" ? "default" : "secondary"}
+          {features.inbox && <Button
+            variant={activeMode === "inbox" ? "default" : "secondary"}
             onClick={() => setMode("inbox")}
           >
             <Inbox className="mr-2 size-4" />
             Posteingang {unread > 0 && `(${unread})`}
-          </Button>
-          {(canEdit || isAdmin) && (
+          </Button>}
+          {features.staff && (
             <Button
-              variant={mode === "staff" ? "default" : "secondary"}
+              variant={activeMode === "staff" ? "default" : "secondary"}
               onClick={() => setMode("staff")}
             >
               <MessageCircle className="mr-2 size-4" />
@@ -177,7 +181,7 @@ function MessagesPage() {
             </Button>
           )}
         </div>
-        {mode === "inbox" ? (
+        {activeMode === "inbox" ? (
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
             <div>
               <h1 className="font-hand text-4xl text-ink">Dein Posteingang</h1>

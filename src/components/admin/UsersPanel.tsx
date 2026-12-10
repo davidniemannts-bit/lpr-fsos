@@ -23,6 +23,7 @@ import {
   setEditor,
   setUserPassword,
   unbanUser,
+  setUserFeature,
   type AdminUser,
 } from "@/lib/admin.functions";
 import { formatDateTime } from "@/lib/format";
@@ -41,6 +42,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { useAuth } from "@/lib/auth";
+import { FEATURE_LABELS, type UserFeature } from "@/lib/user-features";
 import { cn } from "@/lib/utils";
 
 type Filter = "alle" | "warten" | "gesperrt" | "admins";
@@ -134,6 +137,8 @@ function useAction<T>(fn: (args: { data: T }) => Promise<unknown>, done: string)
 }
 
 function UserCard({ user: u }: { user: AdminUser }) {
+  const { isPrimaryAdmin } = useAuth();
+  const feature = useAction<{ id: string; feature: UserFeature; on: boolean }>(setUserFeature, "Funktion geändert");
   const approve = useAction<{ id: string }>(approveUser, "Konto freigegeben");
   const ban = useAction<{ id: string; reason?: string | undefined }>(banUser, "Konto gesperrt");
   const unban = useAction<{ id: string }>(unbanUser, "Sperre aufgehoben");
@@ -146,7 +151,7 @@ function UserCard({ user: u }: { user: AdminUser }) {
   );
   const rename = useAction<{ id: string; displayName: string }>(renameUser, "Name geändert");
   const protectedAdmin = u.isAdmin && !u.isSelf;
-  const busy = [approve, ban, unban, remove, editor, admin, password, rename].some(
+  const busy = [approve, ban, unban, remove, editor, admin, password, rename, feature].some(
     (m) => m.isPending,
   );
 
@@ -305,6 +310,18 @@ function UserCard({ user: u }: { user: AdminUser }) {
             onCheckedChange={(on) => editor.mutate({ id: u.id, on })}
           />
         </label>
+      )}
+      {!u.isAdmin && (
+        <fieldset className="mt-4 space-y-2 border-t border-border pt-3" disabled={busy || u.banned || !u.approved || !isPrimaryAdmin || u.isSelf}>
+          <legend className="text-sm font-semibold">Einzelne Funktionen</legend>
+          {(Object.keys(FEATURE_LABELS) as UserFeature[]).map((key) => (
+            <label key={key} className="flex items-center justify-between gap-3 text-sm">
+              <span className="min-w-0">{FEATURE_LABELS[key]}</span>
+              <Switch aria-label={FEATURE_LABELS[key]} checked={u.features[key]} onCheckedChange={(on) => feature.mutate({ id: u.id, feature: key, on })} />
+            </label>
+          ))}
+          {!isPrimaryAdmin && <p className="text-xs text-ink-soft">Nur david.niemann kann diese Funktionen ändern.</p>}
+        </fieldset>
       )}
       {protectedAdmin && (
         <p className="mt-3 rounded-lg bg-secondary px-3 py-2 text-xs text-ink-soft">

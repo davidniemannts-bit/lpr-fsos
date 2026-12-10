@@ -325,6 +325,40 @@ export type Database = {
         }
         Relationships: []
       }
+      user_feature_permissions: {
+        Row: {
+          enabled: boolean
+          feature: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          enabled: boolean
+          feature: string
+          user_id: string
+        }
+        Update: {
+          enabled?: boolean
+          feature?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_feature_permissions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "internal_directory"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "user_feature_permissions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -386,11 +420,16 @@ export type Database = {
           username: string
         }[]
       }
+      get_user_features: { Args: { _user_id: string }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      has_user_feature: {
+        Args: { _feature: string; _user_id: string }
         Returns: boolean
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
@@ -399,6 +438,10 @@ export type Database = {
       is_primary_admin: { Args: { _user_id: string }; Returns: boolean }
       set_admin_role: {
         Args: { _enabled: boolean; _target: string }
+        Returns: undefined
+      }
+      set_user_feature: {
+        Args: { _enabled: boolean; _feature: string; _target: string }
         Returns: undefined
       }
     }
