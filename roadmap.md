@@ -18,3 +18,4 @@
 - [ ] Sicherheitsprüfung (schnell + gründlich) durchführen
 - [ ] Individuelle Funktionsschalter pro Person mit sicherer Durchsetzung und Tests
 - [ ] Umfragen direkt im Zettel laden statt zusätzlichem Ladeknopf
+- [ ] Eigenes Passwort nach Adminänderung selbst auswählen können
