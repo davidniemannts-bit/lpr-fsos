@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Plus, X, ListChecks } from "lucide-react";
 import { boardQuery, CATEGORIES, type Category, type Post } from "@/lib/board";
@@ -249,16 +249,7 @@ function Index() {
       </div>
 
       <footer className="grid grid-cols-[1fr_auto_1fr] items-end gap-3 py-6 text-sm font-semibold text-ink/70">
-        <span>
-          {!user && (
-            <Link
-              to="/auth"
-              className="text-xs font-normal text-ink/40 underline-offset-2 hover:text-ink/70 hover:underline"
-            >
-              LPR-Login
-            </Link>
-          )}
-        </span>
+        <span />
         <span className="text-center">Lernpartner:innenrat der Friedensschule Osnabrück</span>
         <span />
       </footer>
