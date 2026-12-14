@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, FileText, Settings, UserPlus, Users } from "lucide-react";
+import { ArrowLeft, FileText, Settings, UserPlus, Users, SlidersHorizontal } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { BoardHeader } from "@/components/board/BoardHeader";
 import { NoAccess } from "@/components/board/NoAccess";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UsersPanel } from "@/components/admin/UsersPanel";
+import { AdminToolsPanel } from "@/components/admin/AdminToolsPanel";
 import { NewUserPanel } from "@/components/admin/NewUserPanel";
 import { PostsPanel } from "@/components/admin/PostsPanel";
 import { SettingsPanel } from "@/components/admin/SettingsPanel";
@@ -57,6 +58,9 @@ function AdminPage() {
           </p>
           <Tabs defaultValue="users" className="mt-5">
             <TabsList className="flex h-auto w-full flex-wrap gap-1 rounded-full bg-secondary p-1">
+              <TabsTrigger value="tools" className={tab}>
+                <SlidersHorizontal className="size-4" /> 300 Tools
+              </TabsTrigger>
               <TabsTrigger value="users" className={tab}>
                 <Users className="size-4" /> Benutzer
               </TabsTrigger>
@@ -70,6 +74,9 @@ function AdminPage() {
                 <Settings className="size-4" /> Einstellungen
               </TabsTrigger>
             </TabsList>
+            <TabsContent value="tools" className="mt-5">
+              <AdminToolsPanel />
+            </TabsContent>
             <TabsContent value="users" className="mt-5">
               <UsersPanel />
             </TabsContent>
