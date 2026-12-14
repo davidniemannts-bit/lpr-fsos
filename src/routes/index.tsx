@@ -16,6 +16,7 @@ import { canManagePost } from "@/lib/permissions";
 import { decodeSurvey } from "@/lib/surveys";
 import { SurveyEditor } from "@/components/board/SurveyEditor";
 import { Button } from "@/components/ui/button";
+import { MemberToolsPanel } from "@/components/board/MemberToolsPanel";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -237,15 +238,27 @@ function Index() {
           </div>
 
           <aside className="space-y-10">
-            <EventsCard events={data.events} editable={Boolean(user && features.events)} />
-            <CouncilCard members={data.members} editable={Boolean(user && features.council)} />
+            <div id="lpr-events"><EventsCard events={data.events} editable={Boolean(user && features.events)} /></div>
+            <div id="lpr-council"><CouncilCard members={data.members} editable={Boolean(user && features.council)} /></div>
           </aside>
         </div>
 
         <div className="mt-12">
-          <IdeaBox />
+          <div id="lpr-ideas"><IdeaBox /></div>
         </div>
       </div>
+
+      {user && !isAdmin && !isBanned && (
+        <MemberToolsPanel
+          posts={data.posts}
+          events={data.events}
+          onFilter={setFilter}
+          onNewPost={() => openEditor()}
+          onNewSurvey={() => openSurvey()}
+          canPost={Boolean(canPost && features.posts)}
+          canSurvey={Boolean(canPost && features.surveys)}
+        />
+      )}
 
       <footer className="grid grid-cols-[1fr_auto_1fr] items-end gap-3 py-6 text-sm font-semibold text-ink/70">
         <span />
