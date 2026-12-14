@@ -7,7 +7,7 @@ import {
   MessageSquareText, FileSpreadsheet, BookOpen, Eye, Filter, Pin, Megaphone,
   Pencil, CalendarPlus, ClipboardCheck, ShieldCheck, Lightbulb, Archive,
   CircleHelp, LayoutDashboard, Bell, Hash, Type, FileJson, ListTodo,
-  CalendarCheck, UserRoundCheck, ScrollText, Sparkles, RotateCcw, Share2,
+  CalendarCheck, UserRoundCheck, ScrollText, RotateCcw, Share2,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { toast } from "sonner";
