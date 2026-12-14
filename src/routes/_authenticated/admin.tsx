@@ -10,7 +10,6 @@ import { AdminToolsPanel } from "@/components/admin/AdminToolsPanel";
 import { NewUserPanel } from "@/components/admin/NewUserPanel";
 import { PostsPanel } from "@/components/admin/PostsPanel";
 import { SettingsPanel } from "@/components/admin/SettingsPanel";
-import { AdminControlCenter } from "@/components/admin/AdminControlCenter";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -21,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
       { property: "og:description", content: "Interner Verwaltungsbereich des Lernpartner:innenrats." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: AdminPage,
@@ -49,19 +48,23 @@ function AdminPage() {
               ? "Als david.niemann kannst du Adminrechte anderer Konten verwalten. Admins können sich weiterhin nicht gegenseitig sperren oder löschen."
               : "Nur david.niemann kann Adminrechte vergeben oder entziehen. Admins können sich gegenseitig nicht sperren oder löschen."}
           </p>
+          <Link to="/admin/kontrollzentrum" className="mt-4 flex items-center gap-3 rounded-xl border-2 border-ink/15 bg-white p-4 font-bold text-ink shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <ShieldCheck className="size-6 shrink-0" />
+            <span className="min-w-0 flex-1">
+              <span className="block">Eigenständiges Admin-Kontrollzentrum</span>
+              <span className="mt-0.5 block text-xs font-normal text-ink-soft">Eigene Seite mit Verwaltungsübersicht, Prüfungen und Exporten öffnen.</span>
+            </span>
+            <span aria-hidden="true">→</span>
+          </Link>
           <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-5">
             <TabsList className="flex h-auto w-full flex-wrap gap-1 rounded-full bg-secondary p-1">
               <TabsTrigger value="tools" className={tab}><SlidersHorizontal className="size-4" /> Übersicht</TabsTrigger>
-              <TabsTrigger value="control" className={tab}><ShieldCheck className="size-4" /> Kontrollzentrum</TabsTrigger>
               <TabsTrigger value="users" className={tab}><Users className="size-4" /> Benutzer</TabsTrigger>
               <TabsTrigger value="new" className={tab}><UserPlus className="size-4" /> Neu</TabsTrigger>
               <TabsTrigger value="posts" className={tab}><FileText className="size-4" /> Beiträge</TabsTrigger>
               <TabsTrigger value="settings" className={tab}><Settings className="size-4" /> Einstellungen</TabsTrigger>
             </TabsList>
-            <TabsContent value="tools" className="mt-5">
-              <AdminToolsPanel onNavigateTab={setActiveTab} isPrimaryAdmin={isPrimaryAdmin} />
-            </TabsContent>
-            <TabsContent value="control" className="mt-5"><AdminControlCenter onNavigate={setActiveTab} /></TabsContent>
+            <TabsContent value="tools" className="mt-5"><AdminToolsPanel onNavigateTab={setActiveTab} isPrimaryAdmin={isPrimaryAdmin} /></TabsContent>
             <TabsContent value="users" className="mt-5"><UsersPanel /></TabsContent>
             <TabsContent value="new" className="mt-5"><NewUserPanel /></TabsContent>
             <TabsContent value="posts" className="mt-5"><PostsPanel /></TabsContent>
