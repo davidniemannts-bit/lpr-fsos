@@ -69,7 +69,7 @@ export function AdminControlCenter({ onNavigate }: { onNavigate: (tab: "users" |
     { label: "Kummerkasten öffnen", icon: Lightbulb, run: () => { window.location.href = "/kasten"; } },
     { label: "Protokolle öffnen", icon: ClipboardList, run: () => { window.location.href = "/protokolle"; } },
     { label: "Nachrichten öffnen", icon: Inbox, run: () => { window.location.href = "/nachrichten"; } },
-    { label: "Brett öffnen", icon: ExternalLink, run: () => { window.location.href = "/"; } },
+    { label: "Datenschutz-Hinweise öffnen", icon: ExternalLink, run: () => { document.getElementById("privacy-title")?.scrollIntoView({ behavior: "smooth" }); } },
     { label: "Daten neu laden", icon: RefreshCw, run: refresh },
     { label: "Konten als CSV exportieren", icon: FileSpreadsheet, run: () => download("lpr-konten.csv", csv(userRows), "text/csv;charset=utf-8") },
     { label: "Beiträge als CSV exportieren", icon: FileSpreadsheet, run: () => download("lpr-beitraege.csv", csv(postRows), "text/csv;charset=utf-8") },
