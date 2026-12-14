@@ -12,10 +12,6 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
 const destinations = [
-  { title: "Benutzer verwalten", description: "Konten suchen, freigeben, sperren, Rollen und Funktionsrechte ändern.", to: "/admin", icon: Users, section: "Benutzer" },
-  { title: "Neue Konten anlegen", description: "Mitgliederkonten direkt erstellen und optional Redaktion zuweisen.", to: "/admin", icon: ShieldCheck, section: "Neu" },
-  { title: "Beiträge moderieren", description: "Beiträge prüfen, als wichtig markieren oder entfernen.", to: "/admin", icon: FileText, section: "Beiträge" },
-  { title: "Brett-Einstellungen", description: "Titel, Untertitel, Hinweis und Registrierungs-/Beitragsfreigabe ändern.", to: "/admin", icon: Settings2, section: "Einstellungen" },
   { title: "Ideen & Kummerkasten", description: "Eingaben lesen, als erledigt markieren oder entfernen.", to: "/kasten", icon: Lightbulb },
   { title: "Protokolle", description: "Sitzungsprotokolle öffnen und bearbeiten.", to: "/protokolle", icon: ClipboardList },
   { title: "Interne Nachrichten", description: "Zum internen Posteingang und Mitarbeitenden-Chat wechseln.", to: "/nachrichten", icon: MessageSquare },
@@ -86,9 +82,6 @@ export function AdminToolsPanel() {
             <Link
               key={item.title}
               to={item.to}
-              onClick={() => {
-                if ("section" in item) sessionStorage.setItem("lpr-admin-tab", item.section);
-              }}
               className="group flex items-start gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-secondary"
             >
               <span className="rounded-lg bg-secondary p-2 text-ink"><Icon className="size-5" /></span>
