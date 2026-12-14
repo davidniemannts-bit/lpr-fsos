@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ShieldCheck, LockKeyhole, Database, Eye, FileCheck2, Users } from "lucide-react";
+import { ArrowLeft, ShieldCheck, LockKeyhole, Database, Eye, FileCheck2, Users, LogOut } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { BoardHeader } from "@/components/board/BoardHeader";
 import { NoAccess } from "@/components/board/NoAccess";
 import { AdminControlCenter } from "@/components/admin/AdminControlCenter";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/kontrollzentrum")({
   head: () => ({
@@ -17,14 +17,26 @@ export const Route = createFileRoute("/_authenticated/admin/kontrollzentrum")({
 });
 
 function AdminControlCenterPage() {
-  const { isAdmin, ready } = useAuth();
+  const { isAdmin, ready, signOut } = useAuth();
   if (!ready) return null;
   if (!isAdmin) return <NoAccess />;
 
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-8">
-        <BoardHeader />
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card px-4 py-4 shadow-sm sm:px-6">
+          <div className="flex items-center gap-3">
+            <img src="/app-logo.png" alt="LPR" className="size-11 rounded-full object-contain" />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Friedensschule Osnabrück</p>
+              <p className="text-lg font-extrabold">Admin-Kontrollzentrum</p>
+            </div>
+          </div>
+          <Button type="button" variant="outline" size="sm" onClick={signOut}>
+            <LogOut className="mr-2 size-4" /> Abmelden
+          </Button>
+        </header>
+
         <div className="mt-5 rounded-2xl border bg-card p-4 shadow-sm sm:p-7">
           <Link to="/admin" className="inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold transition hover:bg-accent">
             <ArrowLeft className="size-4" /> Zur Admin-Verwaltung
@@ -32,8 +44,8 @@ function AdminControlCenterPage() {
           <div className="mt-6 flex items-start gap-3">
             <div className="rounded-xl bg-primary/10 p-3 text-primary"><ShieldCheck className="size-7" /></div>
             <div>
-              <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Admin-Kontrollzentrum</h1>
-              <p className="mt-1 text-sm text-muted-foreground">Eigenständige Verwaltungsseite · nur für angemeldete Administrator:innen</p>
+              <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Eigenständiges Admin-Kontrollzentrum</h1>
+              <p className="mt-1 text-sm text-muted-foreground">Eigene Seite unter /admin/kontrollzentrum · nur für angemeldete Administrator:innen</p>
             </div>
           </div>
           <div className="mt-6">
