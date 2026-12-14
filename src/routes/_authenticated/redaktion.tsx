@@ -3,10 +3,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity, ArrowLeft, CalendarDays, Users, ClipboardList, FileText, Search, RefreshCw,
-  Printer, Copy, Download, ExternalLink, CheckCircle2, Clock, ListChecks,
-  MessageSquareText, FileSpreadsheet, BookOpen, Eye, Filter, Pin, Megaphone,
+  Printer, Copy, Download, CheckCircle2, Clock,
+  FileSpreadsheet, BookOpen, Eye, Filter, Pin, Megaphone,
   Pencil, CalendarPlus, ClipboardCheck, ShieldCheck, Lightbulb, Archive,
-  CircleHelp, LayoutDashboard, Bell, Hash, Type, FileJson, ListTodo,
+  LayoutDashboard, Bell, Hash, Type, FileJson, ListTodo,
   CalendarCheck, UserRoundCheck, ScrollText, RotateCcw, Share2,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -39,7 +39,7 @@ const copyText = async (value: string, label: string) => {
 const jump = (id: string) => { window.location.assign("/#" + id); };
 
 function EditorialPage() {
-  const { canEdit, ready, features, signOut } = useAuth();
+  const { canEdit, ready, signOut } = useAuth();
   const { data, isLoading, error, refetch } = useQuery(boardQuery);
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
@@ -116,7 +116,7 @@ function EditorialPage() {
       {error&&<p role="alert" className="mt-3 text-sm text-destructive">Board-Daten konnten nicht geladen werden.</p>}
       <div className="mt-5 flex flex-col gap-3 sm:flex-row"><div className="relative flex-1"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/><Input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Funktion suchen…" className="pl-9"/></div><select value={group} onChange={e=>setGroup(e.target.value)} className="rounded-md border bg-background px-3 py-2 text-sm"><option>Alle</option>{groups.map(g=><option key={g}>{g}</option>)}</select></div>
       <div className={compact?"mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4":"mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"}>
-        {visible.map((tool,i)=>{const Icon=tool.icon;return <button key={tool.title} type="button" onClick={tool.run} className="flex min-h-24 items-start gap-3 rounded-xl border bg-background p-3 text-left transition hover:border-primary/50 hover:bg-accent"><span className="rounded-lg bg-primary/10 p-2 text-primary"><Icon className="size-4"/></span><span className="min-w-0"><span className="block text-sm font-bold">{tool.title}</span><span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{tool.detail}</span></span></button>;})}
+        {visible.map((tool)=>{const Icon=tool.icon;return <button key={tool.title} type="button" onClick={tool.run} className="flex min-h-24 items-start gap-3 rounded-xl border bg-background p-3 text-left transition hover:border-primary/50 hover:bg-accent"><span className="rounded-lg bg-primary/10 p-2 text-primary"><Icon className="size-4"/></span><span className="min-w-0"><span className="block text-sm font-bold">{tool.title}</span><span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{tool.detail}</span></span></button>;})}
       </div>
       <p className="mt-4 text-xs text-muted-foreground">{visible.length} von 40 Werkzeugen angezeigt. Exporte können schulische Informationen enthalten und müssen entsprechend geschützt und nach den schulischen Fristen gelöscht werden.</p>
     </section>
