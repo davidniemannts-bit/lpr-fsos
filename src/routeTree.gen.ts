@@ -12,7 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'\nimport { Route as AuthenticatedRedaktionRouteImport } from './routes/_authenticated/redaktion'
 import { Route as AuthenticatedKastenRouteImport } from './routes/_authenticated/kasten'
 import { Route as AuthenticatedNachrichtenRouteImport } from './routes/_authenticated/nachrichten'
 import { Route as AuthenticatedProtokolleIndexRouteImport } from './routes/_authenticated/protokolle.index'
@@ -37,7 +37,7 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedKastenRoute = AuthenticatedKastenRouteImport.update({
+const AuthenticatedRedaktionRoute = AuthenticatedRedaktionRouteImport.update({\n  id: '/redaktion',\n  path: '/redaktion',\n  getParentRoute: () => AuthenticatedRouteRoute,\n} as any)\nconst AuthenticatedKastenRoute = AuthenticatedKastenRouteImport.update({
   id: '/kasten',
   path: '/kasten',
   getParentRoute: () => AuthenticatedRouteRoute,
@@ -66,7 +66,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/kasten': typeof AuthenticatedKastenRoute
-  '/nachrichten': typeof AuthenticatedNachrichtenRoute
+  '/nachrichten': typeof AuthenticatedNachrichtenRoute\n  '/redaktion': typeof AuthenticatedRedaktionRoute\n  '/redaktion': typeof AuthenticatedRedaktionRoute
   '/protokolle/$id': typeof AuthenticatedProtokolleIdRoute
   '/protokolle/': typeof AuthenticatedProtokolleIndexRoute
 }
@@ -86,7 +86,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/kasten': typeof AuthenticatedKastenRoute
-  '/_authenticated/nachrichten': typeof AuthenticatedNachrichtenRoute
+  '/_authenticated/nachrichten': typeof AuthenticatedNachrichtenRoute\n  '/_authenticated/redaktion': typeof AuthenticatedRedaktionRoute
   '/_authenticated/protokolle/$id': typeof AuthenticatedProtokolleIdRoute
   '/_authenticated/protokolle/': typeof AuthenticatedProtokolleIndexRoute
 }
@@ -97,7 +97,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/admin'
     | '/kasten'
-    | '/nachrichten'
+    | '/nachrichten'\n    | '/redaktion'
     | '/protokolle/$id'
     | '/protokolle/'
   fileRoutesByTo: FileRoutesByTo
@@ -164,7 +164,7 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedKastenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/nachrichten': {
+    '/_authenticated/redaktion': {\n      id: '/_authenticated/redaktion'\n      path: '/redaktion'\n      fullPath: '/redaktion'\n      preLoaderRoute: typeof AuthenticatedRedaktionRouteImport\n      parentRoute: typeof AuthenticatedRouteRoute\n    }\n    '/_authenticated/nachrichten': {
       id: '/_authenticated/nachrichten'
       path: '/nachrichten'
       fullPath: '/nachrichten'
@@ -191,7 +191,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedKastenRoute: typeof AuthenticatedKastenRoute
-  AuthenticatedNachrichtenRoute: typeof AuthenticatedNachrichtenRoute
+  AuthenticatedNachrichtenRoute: typeof AuthenticatedNachrichtenRoute\n  AuthenticatedRedaktionRoute: typeof AuthenticatedRedaktionRoute
   AuthenticatedProtokolleIdRoute: typeof AuthenticatedProtokolleIdRoute
   AuthenticatedProtokolleIndexRoute: typeof AuthenticatedProtokolleIndexRoute
 }
@@ -199,7 +199,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedKastenRoute: AuthenticatedKastenRoute,
-  AuthenticatedNachrichtenRoute: AuthenticatedNachrichtenRoute,
+  AuthenticatedNachrichtenRoute: AuthenticatedNachrichtenRoute,\n  AuthenticatedRedaktionRoute: AuthenticatedRedaktionRoute,
   AuthenticatedProtokolleIdRoute: AuthenticatedProtokolleIdRoute,
   AuthenticatedProtokolleIndexRoute: AuthenticatedProtokolleIndexRoute,
 }
