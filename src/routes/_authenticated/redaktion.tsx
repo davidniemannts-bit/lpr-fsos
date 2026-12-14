@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -104,7 +104,7 @@ function EditorialPage() {
   ];
 
   const groups = ["Redaktion","Textwerkstatt","Daten & Export","Kontrolle","Qualität","Planung","Teilen","Ansicht"];
-  const visible = useMemo(()=>tools.filter(t=>(group==="Alle"||t.group===group)&&(!search||[t.title,t.detail,t.group].some(v=>v.toLocaleLowerCase("de").includes(search.toLocaleLowerCase("de"))))),[tools,group,search]);
+  const visible = tools.filter(t=>(group==="Alle"||t.group===group)&&(!search||[t.title,t.detail,t.group].some(v=>v.toLocaleLowerCase("de").includes(search.toLocaleLowerCase("de")))));
   return <main className="mx-auto min-h-screen max-w-6xl px-3 py-5 sm:px-6 sm:py-8">
     <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-sm">
       <div className="flex items-center gap-3"><img src="/app-logo.png" alt="LPR" className="size-11 rounded-full object-contain"/><div><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Friedensschule Osnabrück</p><p className="text-xl font-extrabold">Redaktionsbereich</p></div></div>
