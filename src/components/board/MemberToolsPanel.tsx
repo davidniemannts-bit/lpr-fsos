@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import {
   ListFilter, Info, Zap, Trophy, Search, Plus, ListChecks, CalendarDays,
@@ -51,7 +52,7 @@ export function MemberToolsPanel({ posts, events, onFilter, onNewPost, onNewSurv
     }),
     "END:VCALENDAR",
   ].join("\r\n");
-  const tools = [
+  const tools: { label: string; icon: LucideIcon; action: () => void; disabled?: boolean }[] = [
     ["Alle Beiträge", ListFilter, () => onFilter("alle")],
     ["Infos filtern", Info, () => onFilter("info")],
     ["Aktionen filtern", Zap, () => onFilter("aktion")],
@@ -83,7 +84,7 @@ export function MemberToolsPanel({ posts, events, onFilter, onNewPost, onNewSurv
     ["Mobilansicht-Hilfe", Smartphone, () => toast.info("Die Ansicht passt sich automatisch an Handy und Tablet an.")],
     ["Mitgliederbereich merken", Bookmark, () => { try { localStorage.setItem("lpr-member-tools-open", "1"); toast.success("Auf diesem Gerät vorgemerkt."); } catch { toast.error("Speichern nicht verfügbar."); } }],
     ["Hilfe und Rechte", CircleHelp, () => toast.info("Diese Werkzeuge verwenden Mitgliederrechte. Admin-Einstellungen bleiben geschützt.")],
-  ] as const;
+  ];
   return (
     <section className="mt-8 rounded-xl border border-border bg-card/80 p-4 shadow-sm sm:p-5" aria-label="Mitgliederwerkzeuge">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -91,7 +92,7 @@ export function MemberToolsPanel({ posts, events, onFilter, onNewPost, onNewSurv
         <Button type="button" variant="outline" size="sm" onClick={() => setOpen((value) => !value)}>{open ? "Einklappen" : "Alle 30 Funktionen anzeigen"}</Button>
       </div>
       {open && <div className={compact ? "mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" : "mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"}>
-        {tools.map(([label, Icon, action, disabled], index) => <button key={label} type="button" disabled={Boolean(disabled)} onClick={action} className="flex min-h-12 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-left text-sm font-semibold text-foreground hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"><Icon className="size-4 shrink-0 text-primary" /><span>{index + 1}. {label}</span></button>)}
+        {tools.map((tool, index) => { const Icon = tool.icon; return <button key={tool.label} type="button" disabled={Boolean(tool.disabled)} onClick={tool.action} className="flex min-h-12 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-left text-sm font-semibold text-foreground hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"><Icon className="size-4 shrink-0 text-primary" /><span>{index + 1}. {tool.label}</span></button>; })}
       </div>}
       <p className="mt-3 text-xs text-muted-foreground">Keine Funktion hier ändert Konten, Rollen oder Adminrechte.</p>
     </section>
