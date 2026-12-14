@@ -1824,11 +1824,11 @@ export function AdminToolsPanel() {
     <section className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border bg-card p-4"><p className="text-sm text-ink-soft">Verwaltungsoptionen</p><p className="text-3xl font-extrabold">300</p></div>
-        <div className="rounded-xl border bg-card p-4"><p className="text-sm text-ink-soft">Bereits im Projekt vorhanden</p><p className="text-3xl font-extrabold">{activeCount}</p></div>
+        <div className="rounded-xl border bg-card p-4"><p className="text-sm text-ink-soft">Bereits teilweise vorhanden</p><p className="text-3xl font-extrabold">{activeCount}</p></div>
         <div className="rounded-xl border bg-card p-4"><p className="text-sm text-ink-soft">Bereiche</p><p className="text-3xl font-extrabold">{groups.length}</p></div>
       </div>
       <div className="rounded-xl border border-pin/30 bg-secondary p-4 text-sm">
-        <strong>Ausbaustand:</strong> Die Übersicht enthält 300 Verwaltungsoptionen in 30 Bereichen. „Vorhanden“ kennzeichnet Bereiche, für die das aktuelle Projekt bereits passende Verwaltungsfunktionen enthält. „Ausbau“ kennzeichnet Katalogpunkte, deren vollständige Umsetzung noch aussteht. Es werden keine nicht vorhandenen Funktionen vorgetäuscht und keine Datenbankrechte verändert.
+        <strong>Ausbaustand:</strong> Die Übersicht enthält 300 Verwaltungsoptionen in 30 Bereichen. „Teilweise vorhanden“ kennzeichnet Optionen, für die es bereits verwandte Verwaltungsfunktionen gibt; das bedeutet nicht, dass jede einzelne Aktion fertig ist. „Ausbau“ kennzeichnet Katalogpunkte, deren vollständige Umsetzung noch aussteht. Es werden keine nicht vorhandenen Funktionen vorgetäuscht und keine Datenbankrechte verändert.
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft" /><Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Verwaltungsoption suchen …" className="pl-9" /></div>
@@ -1846,7 +1846,7 @@ export function AdminToolsPanel() {
         {visible.map((tool) => (
           <div key={tool.id} className="flex items-center justify-between gap-3 rounded-lg border bg-card px-3 py-3">
             <div className="min-w-0"><p className="text-xs text-ink-soft">{tool.group} · #{String(tool.id).padStart(3,"0")}</p><p className="font-semibold">{tool.label}</p></div>
-            <Badge variant={tool.active ? "default" : "outline"}>{tool.active ? "Vorhanden" : "Ausbau"}</Badge>
+            <Badge variant={tool.active ? "default" : "outline"}>{tool.active ? "Teilweise vorhanden" : "Ausbau geplant"}</Badge>
           </div>
         ))}
       </div>
