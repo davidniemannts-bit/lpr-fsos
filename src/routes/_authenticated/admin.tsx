@@ -10,6 +10,7 @@ import { AdminToolsPanel } from "@/components/admin/AdminToolsPanel";
 import { NewUserPanel } from "@/components/admin/NewUserPanel";
 import { PostsPanel } from "@/components/admin/PostsPanel";
 import { SettingsPanel } from "@/components/admin/SettingsPanel";
+import { AdminControlCenter } from "@/components/admin/AdminControlCenter";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -51,6 +52,7 @@ function AdminPage() {
           <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-5">
             <TabsList className="flex h-auto w-full flex-wrap gap-1 rounded-full bg-secondary p-1">
               <TabsTrigger value="tools" className={tab}><SlidersHorizontal className="size-4" /> Übersicht</TabsTrigger>
+              <TabsTrigger value="control" className={tab}><ShieldCheck className="size-4" /> Kontrollzentrum</TabsTrigger>
               <TabsTrigger value="users" className={tab}><Users className="size-4" /> Benutzer</TabsTrigger>
               <TabsTrigger value="new" className={tab}><UserPlus className="size-4" /> Neu</TabsTrigger>
               <TabsTrigger value="posts" className={tab}><FileText className="size-4" /> Beiträge</TabsTrigger>
@@ -59,6 +61,7 @@ function AdminPage() {
             <TabsContent value="tools" className="mt-5">
               <AdminToolsPanel onNavigateTab={setActiveTab} isPrimaryAdmin={isPrimaryAdmin} />
             </TabsContent>
+            <TabsContent value="control" className="mt-5"><AdminControlCenter onNavigate={setActiveTab} /></TabsContent>
             <TabsContent value="users" className="mt-5"><UsersPanel /></TabsContent>
             <TabsContent value="new" className="mt-5"><NewUserPanel /></TabsContent>
             <TabsContent value="posts" className="mt-5"><PostsPanel /></TabsContent>
