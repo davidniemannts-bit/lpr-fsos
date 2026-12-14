@@ -72,7 +72,7 @@ export function BoardHeader({
               </Link>
             </Button>
           )}
-          {isAdmin && (
+          {canEdit && (\n            <Button asChild variant="secondary" size="sm">\n              <Link to="/redaktion">\n                <Newspaper /> Redaktion\n              </Link>\n            </Button>\n          )}\n          {isAdmin && (
             <>
               <Button asChild variant="secondary" size="sm">
                 <Link to="/admin">
