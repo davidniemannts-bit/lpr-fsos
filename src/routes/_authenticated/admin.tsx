@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, FileText, Settings, UserPlus, Users, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, FileText, Settings, UserPlus, Users, SlidersHorizontal, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { BoardHeader } from "@/components/board/BoardHeader";
 import { NoAccess } from "@/components/board/NoAccess";
