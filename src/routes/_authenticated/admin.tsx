@@ -59,7 +59,7 @@ function AdminPage() {
           <Tabs defaultValue="users" className="mt-5">
             <TabsList className="flex h-auto w-full flex-wrap gap-1 rounded-full bg-secondary p-1">
               <TabsTrigger value="tools" className={tab}>
-                <SlidersHorizontal className="size-4" /> 300 Tools
+                <SlidersHorizontal className="size-4" /> Übersicht
               </TabsTrigger>
               <TabsTrigger value="users" className={tab}>
                 <Users className="size-4" /> Benutzer
