@@ -5,7 +5,7 @@ import {
   ListFilter, Info, Zap, Trophy, Search, Plus, ListChecks, CalendarDays,
   Users, Lightbulb, MessageCircle, ClipboardList, RefreshCw, Copy, Share2,
   Printer, ArrowUp, ArrowDown, X, CalendarPlus, FileDown, Pin, FileText,
-  Clock, BookOpen, Eye, EyeOff, ExternalLink, Smartphone, Bookmark, CircleHelp,
+  Clock, BookOpen, EyeOff, ExternalLink, Smartphone, Bookmark, CircleHelp,
 } from "lucide-react";
 import type { BoardEvent, Post, Category } from "@/lib/board";
 import { Button } from "@/components/ui/button";
