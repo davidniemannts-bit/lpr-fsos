@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowLeft, CalendarDays, Users, ClipboardList, FileText, Search, RefreshCw,
+  Activity, ArrowLeft, CalendarDays, Users, ClipboardList, FileText, Search, RefreshCw,
   Printer, Copy, Download, ExternalLink, CheckCircle2, Clock, ListChecks,
   MessageSquareText, FileSpreadsheet, BookOpen, Eye, Filter, Pin, Megaphone,
   Pencil, CalendarPlus, ClipboardCheck, ShieldCheck, Lightbulb, Archive,
@@ -100,9 +100,7 @@ function EditorialPage() {
     {title:"Brett-Link kopieren",detail:"Adresse der Startseite kopieren.",group:"Teilen",icon:Copy,run:()=>void copyText(window.location.origin+"/","Brett-Link kopiert.")},
     {title:"Redaktionsbereich teilen",detail:"Link zu dieser Seite kopieren.",group:"Teilen",icon:Share2,run:()=>void copyText(window.location.href,"Link zum Redaktionsbereich kopiert.")},
     {title:"Werkzeuge kompakt anzeigen",detail:"Zwischen normaler und kompakter Kachelansicht wechseln.",group:"Ansicht",icon:LayoutDashboard,run:()=>setCompact(v=>!v)},
-    {title:"Hilfetext anzeigen",detail:"Hinweis zu Redaktionsrechten und Zuständigkeit anzeigen.",group:"Ansicht",icon:CircleHelp,run:()=>toast.info("Redaktionsrechte erlauben je nach Freigabe Termine, Ratsliste und Protokolle zu bearbeiten. Admin- und Kontoverwaltung bleiben Admins vorbehalten.")},
     {title:"Datenstatus aktualisieren",detail:"Board-Abfrage und zugehörige Ansichten aktualisieren.",group:"Ansicht",icon:RotateCcw,run:()=>{void qc.invalidateQueries({queryKey:["board"]});void refetch();toast.success("Aktualisierung gestartet.")}},
-    {title:"Arbeitsnotiz erstellen",detail:"Eine kurze interne Notiz zum Kopieren erfassen.",group:"Textwerkstatt",icon:MessageSquareText,run:()=>{const s=window.prompt("Interne Arbeitsnotiz (keine sensiblen Schülerdaten):");if(s?.trim())void copyText(s.trim(),"Arbeitsnotiz kopiert.")}},
     {title:"Archivierungs-Check",detail:"Prüfpunkte für veraltete Inhalte kopieren.",group:"Qualität",icon:Archive,run:()=>void copyText("ARCHIV-CHECK\n• Ist der Beitrag noch aktuell?\n• Gibt es ein Ablaufdatum?\n• Muss die Information erhalten bleiben?\n• Sind personenbezogene Angaben noch erforderlich?\n• Löschung/Archivierung nach schulischer Regelung dokumentieren.","Archiv-Check kopiert.")},
     {title:"Redaktionsideen sammeln",detail:"Vorlage für Themenvorschläge kopieren.",group:"Planung",icon:Sparkles,run:()=>void copyText("THEMENVORSCHLAG\nThema:\nWarum ist es für die Schulgemeinschaft relevant?\nGewünschter Zeitpunkt:\nBenötigte Freigabe/Quelle:","Vorlage kopiert.")},
   ];
