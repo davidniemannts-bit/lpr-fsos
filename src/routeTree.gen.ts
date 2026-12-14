@@ -12,7 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'\nimport { Route as AuthenticatedRedaktionRouteImport } from './routes/_authenticated/redaktion'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedRedaktionRouteImport } from './routes/_authenticated/redaktion'
 import { Route as AuthenticatedKastenRouteImport } from './routes/_authenticated/kasten'
 import { Route as AuthenticatedNachrichtenRouteImport } from './routes/_authenticated/nachrichten'
 import { Route as AuthenticatedProtokolleIndexRouteImport } from './routes/_authenticated/protokolle.index'
@@ -37,7 +38,12 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedRedaktionRoute = AuthenticatedRedaktionRouteImport.update({\n  id: '/redaktion',\n  path: '/redaktion',\n  getParentRoute: () => AuthenticatedRouteRoute,\n} as any)\nconst AuthenticatedKastenRoute = AuthenticatedKastenRouteImport.update({
+const AuthenticatedRedaktionRoute = AuthenticatedRedaktionRouteImport.update({
+  id: '/redaktion',
+  path: '/redaktion',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedKastenRoute = AuthenticatedKastenRouteImport.update({
   id: '/kasten',
   path: '/kasten',
   getParentRoute: () => AuthenticatedRouteRoute,
@@ -66,7 +72,8 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/kasten': typeof AuthenticatedKastenRoute
-  '/nachrichten': typeof AuthenticatedNachrichtenRoute\n  '/redaktion': typeof AuthenticatedRedaktionRoute\n  '/redaktion': typeof AuthenticatedRedaktionRoute
+  '/nachrichten': typeof AuthenticatedNachrichtenRoute
+  '/redaktion': typeof AuthenticatedRedaktionRoute
   '/protokolle/$id': typeof AuthenticatedProtokolleIdRoute
   '/protokolle/': typeof AuthenticatedProtokolleIndexRoute
 }
@@ -76,6 +83,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/kasten': typeof AuthenticatedKastenRoute
   '/nachrichten': typeof AuthenticatedNachrichtenRoute
+  '/redaktion': typeof AuthenticatedRedaktionRoute
   '/protokolle/$id': typeof AuthenticatedProtokolleIdRoute
   '/protokolle': typeof AuthenticatedProtokolleIndexRoute
 }
@@ -86,7 +94,8 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/kasten': typeof AuthenticatedKastenRoute
-  '/_authenticated/nachrichten': typeof AuthenticatedNachrichtenRoute\n  '/_authenticated/redaktion': typeof AuthenticatedRedaktionRoute
+  '/_authenticated/nachrichten': typeof AuthenticatedNachrichtenRoute
+  '/_authenticated/redaktion': typeof AuthenticatedRedaktionRoute
   '/_authenticated/protokolle/$id': typeof AuthenticatedProtokolleIdRoute
   '/_authenticated/protokolle/': typeof AuthenticatedProtokolleIndexRoute
 }
@@ -97,7 +106,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/admin'
     | '/kasten'
-    | '/nachrichten'\n    | '/redaktion'
+    | '/nachrichten'
+    | '/redaktion'
     | '/protokolle/$id'
     | '/protokolle/'
   fileRoutesByTo: FileRoutesByTo
@@ -107,6 +117,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/kasten'
     | '/nachrichten'
+    | '/redaktion'
     | '/protokolle/$id'
     | '/protokolle'
   id:
@@ -117,6 +128,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/kasten'
     | '/_authenticated/nachrichten'
+    | '/_authenticated/redaktion'
     | '/_authenticated/protokolle/$id'
     | '/_authenticated/protokolle/'
   fileRoutesById: FileRoutesById
@@ -164,7 +176,14 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedKastenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/redaktion': {\n      id: '/_authenticated/redaktion'\n      path: '/redaktion'\n      fullPath: '/redaktion'\n      preLoaderRoute: typeof AuthenticatedRedaktionRouteImport\n      parentRoute: typeof AuthenticatedRouteRoute\n    }\n    '/_authenticated/nachrichten': {
+    '/_authenticated/redaktion': {
+      id: '/_authenticated/redaktion'
+      path: '/redaktion'
+      fullPath: '/redaktion'
+      preLoaderRoute: typeof AuthenticatedRedaktionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/nachrichten': {
       id: '/_authenticated/nachrichten'
       path: '/nachrichten'
       fullPath: '/nachrichten'
@@ -191,7 +210,8 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedKastenRoute: typeof AuthenticatedKastenRoute
-  AuthenticatedNachrichtenRoute: typeof AuthenticatedNachrichtenRoute\n  AuthenticatedRedaktionRoute: typeof AuthenticatedRedaktionRoute
+  AuthenticatedNachrichtenRoute: typeof AuthenticatedNachrichtenRoute
+  AuthenticatedRedaktionRoute: typeof AuthenticatedRedaktionRoute
   AuthenticatedProtokolleIdRoute: typeof AuthenticatedProtokolleIdRoute
   AuthenticatedProtokolleIndexRoute: typeof AuthenticatedProtokolleIndexRoute
 }
@@ -199,7 +219,8 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedKastenRoute: AuthenticatedKastenRoute,
-  AuthenticatedNachrichtenRoute: AuthenticatedNachrichtenRoute,\n  AuthenticatedRedaktionRoute: AuthenticatedRedaktionRoute,
+  AuthenticatedNachrichtenRoute: AuthenticatedNachrichtenRoute,
+  AuthenticatedRedaktionRoute: AuthenticatedRedaktionRoute,
   AuthenticatedProtokolleIdRoute: AuthenticatedProtokolleIdRoute,
   AuthenticatedProtokolleIndexRoute: AuthenticatedProtokolleIndexRoute,
 }
