@@ -1,8 +1,13 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ShieldCheck, LockKeyhole, Database, Eye, FileCheck2, Users, LogOut } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { NoAccess } from "@/components/board/NoAccess";
 import { AdminControlCenter } from "@/components/admin/AdminControlCenter";
+import { UsersPanel } from "@/components/admin/UsersPanel";
+import { NewUserPanel } from "@/components/admin/NewUserPanel";
+import { PostsPanel } from "@/components/admin/PostsPanel";
+import { SettingsPanel } from "@/components/admin/SettingsPanel";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/kontrollzentrum")({
@@ -18,6 +23,7 @@ export const Route = createFileRoute("/_authenticated/admin/kontrollzentrum")({
 
 function AdminControlCenterPage() {
   const { isAdmin, ready, signOut } = useAuth();
+  const [activePanel, setActivePanel] = useState<"overview" | "users" | "new" | "posts" | "settings">("overview");
   if (!ready) return null;
   if (!isAdmin) return <NoAccess />;
 
@@ -49,7 +55,24 @@ function AdminControlCenterPage() {
             </div>
           </div>
           <div className="mt-6">
-            <AdminControlCenter onNavigate={() => { window.location.assign("/admin"); }} />
+            {activePanel === "overview" ? (
+              <AdminControlCenter onNavigate={setActivePanel} />
+            ) : (
+              <section className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <Button type="button" variant="outline" onClick={() => setActivePanel("overview")}>
+                    <ArrowLeft className="mr-2 size-4" /> Zur Kontrollzentrum-Übersicht
+                  </Button>
+                  <span className="text-sm font-semibold text-muted-foreground">
+                    {activePanel === "users" ? "Benutzerverwaltung" : activePanel === "new" ? "Neues Konto" : activePanel === "posts" ? "Beitragsverwaltung" : "Bretteinstellungen"}
+                  </span>
+                </div>
+                {activePanel === "users" && <UsersPanel />}
+                {activePanel === "new" && <NewUserPanel />}
+                {activePanel === "posts" && <PostsPanel />}
+                {activePanel === "settings" && <SettingsPanel />}
+              </section>
+            )}
           </div>
         </div>
 
