@@ -135,6 +135,10 @@ export function BoardHeader({
   });
   const [menuOpen, setMenuOpen] = useState(false);
   const [designWidgetOpen, setDesignWidgetOpen] = useState(false);
+  const [liquidGlass, setLiquidGlass] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try { return window.localStorage.getItem("lpr-liquid-glass") === "on"; } catch { return false; }
+  });
   const [legacyHeader, setLegacyHeader] = useState(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -151,6 +155,13 @@ export function BoardHeader({
       // Der Oberflächenmodus funktioniert auch ohne Browser-Speicher.
     }
   }, [legacyHeader]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (liquidGlass) root.dataset.liquidGlass = "on";
+    else delete root.dataset.liquidGlass;
+    try { window.localStorage.setItem("lpr-liquid-glass", liquidGlass ? "on" : "off"); } catch { /* Optionaler lokaler Speicher. */ }
+  }, [liquidGlass]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -415,6 +426,10 @@ export function BoardHeader({
               <button type="button" onClick={() => setDesignWidgetOpen(false)} aria-label="Designauswahl schließen" className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-secondary">
                 <X className="size-5" />
               </button>
+            </div>
+            <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-3">
+              <span className="min-w-0"><span className="block text-sm font-bold">Liquid Glass</span><span className="block text-xs text-muted-foreground">Transparente Glasflächen und sanfte Unschärfe</span></span>
+              <button type="button" role="switch" aria-checked={liquidGlass} aria-label="Liquid Glass einschalten" onClick={() => setLiquidGlass((value) => !value)} className={`relative h-7 w-12 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${liquidGlass ? "bg-primary" : "bg-muted-foreground/35"}`}><span className={`absolute top-1 size-5 rounded-full bg-white shadow transition-transform ${liquidGlass ? "translate-x-6" : "translate-x-1"}`} /></button>
             </div>
             <div className="grid gap-2">
               {(Object.entries(BOARD_STYLES) as [BoardStyle, (typeof BOARD_STYLES)[BoardStyle]][]).map(([key, option]) => (
