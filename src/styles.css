@@ -406,3 +406,9 @@
     animation-duration: .01ms !important;
   }
 }
+
+/* Die separate Kontrollzentrum-Kachel auf /admin bleibt ausgeblendet. */
+main[data-admin-page="true"] a[href="/admin/kontrollzentrum"],
+main[data-admin-page="true"] a[href$="/admin/kontrollzentrum"] {
+  display: none !important;
+}
