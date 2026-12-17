@@ -134,6 +134,7 @@ export function BoardHeader({
     }
   });
   const [menuOpen, setMenuOpen] = useState(false);
+  const [designWidgetOpen, setDesignWidgetOpen] = useState(false);
   const [legacyHeader, setLegacyHeader] = useState(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -372,33 +373,14 @@ export function BoardHeader({
                 {legacyHeader ? "Die neue Navigation wird wieder aktiviert." : "Stellt die bisherigen Navigations-Buttons oben wieder her."}
               </p>
             </div>
-            <div className="mt-6 border-t border-border pt-5">
-              <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                <Palette className="size-3.5" /> Designs
-              </p>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {(Object.entries(BOARD_STYLES) as [BoardStyle, (typeof BOARD_STYLES)[BoardStyle]][]).map(
-                  ([key, option]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => setStyle(key)}
-                      aria-pressed={style === key}
-                      className="flex min-w-0 items-center gap-3 rounded-2xl border border-border bg-background/70 p-3 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <span
-                        className="size-9 shrink-0 rounded-xl border border-black/10 shadow-inner"
-                        style={{ backgroundColor: option.swatch }}
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-bold">{option.label}</span>
-                        <span className="block text-xs text-muted-foreground">{option.description}</span>
-                      </span>
-                      {style === key && <Check className="size-4 shrink-0 text-primary" />}
-                    </button>
-                  ),
-                )}
+            <div className="mt-6 flex items-center justify-between gap-3 border-t border-border pt-5">
+              <div className="min-w-0">
+                <p className="text-sm font-bold">Oberfläche</p>
+                <p className="text-xs text-muted-foreground">Aktuell: {BOARD_STYLES[style].label}</p>
               </div>
+              <Button type="button" size="sm" variant="outline" className="shrink-0 rounded-full" onClick={() => setDesignWidgetOpen(true)}>
+                <Palette className="mr-1.5 size-4" /> Design
+              </Button>
             </div>
 
             <div className="mt-5 flex flex-col-reverse gap-2 border-t border-border pt-5 sm:flex-row sm:justify-between">
@@ -414,6 +396,39 @@ export function BoardHeader({
               </Button>
               <Button type="button" onClick={closeMenu}>Fertig</Button>
             </div>
+          </section>
+        </div>
+      )}
+      {user && menuOpen && designWidgetOpen && (
+        <div
+          className="fixed inset-0 z-[140] flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setDesignWidgetOpen(false);
+          }}
+        >
+          <section role="dialog" aria-modal="true" aria-labelledby="lpr-design-widget-title" className="w-full max-w-sm rounded-[26px] border border-white/70 bg-card/95 p-5 text-card-foreground shadow-2xl backdrop-blur-2xl">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div>
+                <h3 id="lpr-design-widget-title" className="text-lg font-extrabold">Design auswählen</h3>
+                <p className="text-xs text-muted-foreground">Die Änderung wird sofort übernommen.</p>
+              </div>
+              <button type="button" onClick={() => setDesignWidgetOpen(false)} aria-label="Designauswahl schließen" className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-secondary">
+                <X className="size-5" />
+              </button>
+            </div>
+            <div className="grid gap-2">
+              {(Object.entries(BOARD_STYLES) as [BoardStyle, (typeof BOARD_STYLES)[BoardStyle]][]).map(([key, option]) => (
+                <button key={key} type="button" onClick={() => setStyle(key)} aria-pressed={style === key} className="flex items-center gap-3 rounded-2xl border border-border bg-background/75 p-3 text-left transition-all hover:-translate-y-0.5 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <span className="size-9 shrink-0 rounded-xl border border-black/10 shadow-inner" style={{ backgroundColor: option.swatch }} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-bold">{option.label}</span>
+                    <span className="block text-xs text-muted-foreground">{option.description}</span>
+                  </span>
+                  {style === key && <Check className="size-4 shrink-0 text-primary" />}
+                </button>
+              ))}
+            </div>
+            <Button type="button" className="mt-4 w-full rounded-full" onClick={() => setDesignWidgetOpen(false)}>Fertig</Button>
           </section>
         </div>
       )}
