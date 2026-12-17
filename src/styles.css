@@ -259,3 +259,117 @@
 .btn-google:hover {
   background: #f8f9fa;
 }
+
+
+/* iPad-Service-Theme: luftiges, modernes Glasdesign */
+:root[data-board-style="ipad"] {
+  --radius: 1.35rem;
+  --background: #f2f7ff;
+  --foreground: #111a33;
+  --card: rgba(255,255,255,.82);
+  --card-foreground: #111a33;
+  --popover: rgba(255,255,255,.96);
+  --popover-foreground: #111a33;
+  --primary: #2457ed;
+  --primary-foreground: #ffffff;
+  --secondary: #e8f0ff;
+  --secondary-foreground: #17264a;
+  --muted: #edf3fc;
+  --muted-foreground: #687b9d;
+  --accent: #dce9ff;
+  --accent-foreground: #1648d8;
+  --border: rgba(123,153,196,.22);
+  --input: rgba(123,153,196,.32);
+  --ring: #3267f5;
+  --sidebar: rgba(239,246,255,.78);
+  --sidebar-foreground: #17264a;
+  --sidebar-primary: #2457ed;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e4edff;
+  --sidebar-accent-foreground: #17264a;
+  --sidebar-border: rgba(123,153,196,.2);
+  --shadow-note: 0 12px 35px rgba(67,105,171,.10);
+  --shadow-note-lift: 0 20px 48px rgba(55,99,180,.18);
+}
+:root[data-board-style="ipad"] body {
+  background:
+    radial-gradient(ellipse at 86% 12%, rgba(119,174,255,.30), transparent 34rem),
+    radial-gradient(ellipse at 8% 84%, rgba(186,213,255,.42), transparent 38rem),
+    linear-gradient(135deg,#f7faff 0%,#edf4ff 52%,#e8f1ff 100%) !important;
+  color: #111a33;
+  background-image:
+    radial-gradient(ellipse at 86% 12%, rgba(119,174,255,.30), transparent 34rem),
+    radial-gradient(ellipse at 8% 84%, rgba(186,213,255,.42), transparent 38rem),
+    linear-gradient(135deg,#f7faff 0%,#edf4ff 52%,#e8f1ff 100%) !important;
+  background-attachment: fixed;
+}
+:root[data-board-style="ipad"] .board-frame {
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 30px;
+  background: rgba(255,255,255,.48);
+  box-shadow: 0 24px 70px rgba(67,105,171,.12), inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+:root[data-board-style="ipad"] header {
+  border: 1px solid rgba(255,255,255,.78);
+  border-radius: 26px;
+  background: rgba(255,255,255,.66);
+  color: #111a33;
+  box-shadow: 0 12px 36px rgba(67,105,171,.10);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+:root[data-board-style="ipad"] .note,
+:root[data-board-style="ipad"] [class*="rounded"][class*="bg-card"],
+:root[data-board-style="ipad"] [class*="rounded"][class*="bg-note-paper"] {
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 22px;
+  background-color: rgba(255,255,255,.82);
+  color: #14213d;
+  box-shadow: 0 12px 32px rgba(64,103,170,.10);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+:root[data-board-style="ipad"] .note:hover {
+  transform: translateY(-4px) rotate(0deg);
+  box-shadow: 0 22px 42px rgba(49,91,167,.16);
+}
+:root[data-board-style="ipad"] .pin,
+:root[data-board-style="ipad"] .tape,
+:root[data-board-style="ipad"] .note-lined {
+  display: none;
+}
+:root[data-board-style="ipad"] button,
+:root[data-board-style="ipad"] a[role="button"] {
+  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+:root[data-board-style="ipad"] button[class*="bg-primary"],
+:root[data-board-style="ipad"] button[class*="bg-pin"] {
+  border-radius: 999px;
+  background: linear-gradient(135deg,#3978ff,#174be4);
+  color: white;
+  box-shadow: 0 10px 22px rgba(36,87,237,.22);
+}
+:root[data-board-style="ipad"] input,
+:root[data-board-style="ipad"] textarea,
+:root[data-board-style="ipad"] select {
+  border-radius: 14px;
+  border-color: rgba(123,153,196,.32);
+  background: rgba(255,255,255,.82);
+}
+:root[data-board-style="ipad"] [role="dialog"] {
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 28px;
+  box-shadow: 0 28px 80px rgba(30,57,110,.22);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-board-style="ipad"] *,
+  :root[data-board-style="ipad"] *::before,
+  :root[data-board-style="ipad"] *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
