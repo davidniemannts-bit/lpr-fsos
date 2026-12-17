@@ -24,8 +24,8 @@ const BOARD_STYLES = {
     variables: {},
   },
   ipad: {
-    label: "iPad-Service",
-    description: "Modernes, helles iPadOS-Design mit Glasflächen",
+    label: "Hell",
+    description: "Helles, modernes Design mit klaren Glasflächen",
     swatch: "#dce8f8",
     variables: {
       "--cork": "oklch(0.965 0.012 245)",
@@ -128,7 +128,7 @@ export function BoardHeader({
     if (typeof window === "undefined") return "original";
     try {
       const saved = window.localStorage.getItem(STYLE_STORAGE_KEY);
-      return saved && saved in BOARD_STYLES ? (saved as BoardStyle) : "original";
+      return saved && Object.prototype.hasOwnProperty.call(BOARD_STYLES, saved) ? (saved as BoardStyle) : "original";
     } catch {
       return "original";
     }
@@ -160,7 +160,7 @@ export function BoardHeader({
     ];
 
     for (const variable of variables) root.style.removeProperty(variable);
-    for (const [variable, value] of Object.entries(BOARD_STYLES[style].variables)) {
+    for (const [variable, value] of Object.entries(BOARD_STYLES[style]?.variables ?? {})) {
       root.style.setProperty(variable, value);
     }
 
