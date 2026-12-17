@@ -24,8 +24,8 @@ const BOARD_STYLES = {
     variables: {},
   },
   ipad: {
-    label: "Hell",
-    description: "Helles, modernes Design mit klaren Glasflächen",
+    label: "iPad Service",
+    description: "Revolutionäres Glasdesign in Eisblau und Electric Blue",
     swatch: "#dce8f8",
     variables: {
       "--cork": "oklch(0.965 0.012 245)",
@@ -153,6 +153,8 @@ export function BoardHeader({
 
   useEffect(() => {
     const root = document.documentElement;
+    if (style === "ipad") root.dataset.boardStyle = "ipad";
+    else delete root.dataset.boardStyle;
     const variables = [
       "--cork", "--cork-dark", "--frame", "--ink", "--ink-soft", "--pin",
       "--note-yellow", "--note-pink", "--note-blue", "--note-green",
