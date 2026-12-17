@@ -1,24 +1,49 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
+  Check,
+  ChevronRight,
   ClipboardList,
+  Home,
   Inbox,
   LogOut,
-  ShieldCheck,
   MessageCircle,
   Newspaper,
+  Palette,
+  ShieldCheck,
   X,
-  Check,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 
 const BOARD_STYLES = {
   original: {
-    label: "Original",
-    description: "Die gewohnte Pinnwand",
+    label: "Pinnwand",
+    description: "Das ursprüngliche LPR-Design",
     swatch: "#b88b61",
     variables: {},
+  },
+  ipad: {
+    label: "iPad-Service",
+    description: "Modernes, helles iPadOS-Design mit Glasflächen",
+    swatch: "#dce8f8",
+    variables: {
+      "--cork": "oklch(0.965 0.012 245)",
+      "--cork-dark": "oklch(0.91 0.025 245)",
+      "--frame": "oklch(0.31 0.045 255)",
+      "--ink": "oklch(0.22 0.035 255)",
+      "--ink-soft": "oklch(0.46 0.025 255)",
+      "--pin": "oklch(0.59 0.19 250)",
+      "--note-yellow": "oklch(0.98 0.035 95)",
+      "--note-pink": "oklch(0.97 0.035 5)",
+      "--note-blue": "oklch(0.96 0.035 230)",
+      "--note-green": "oklch(0.96 0.045 155)",
+      "--note-paper": "oklch(1 0 0)",
+      "--tape": "oklch(0.98 0.01 245 / 65%)",
+      "--primary": "oklch(0.55 0.19 250)",
+      "--ring": "oklch(0.55 0.19 250)",
+      "--frame-foreground": "oklch(0.98 0.008 245)",
+    },
   },
   ocean: {
     label: "Ozean",
@@ -89,7 +114,6 @@ const BOARD_STYLES = {
 } as const;
 
 type BoardStyle = keyof typeof BOARD_STYLES;
-
 const STYLE_STORAGE_KEY = "lpr-board-style";
 
 export function BoardHeader({
@@ -99,32 +123,24 @@ export function BoardHeader({
   title?: string | undefined;
   subtitle?: string | undefined;
 }) {
-  const { user, isAdmin, canEdit, features, signOut } = useAuth();
+  const { user, isAdmin, isLpr, canEdit, features, signOut } = useAuth();
   const [style, setStyle] = useState<BoardStyle>(() => {
     if (typeof window === "undefined") return "original";
-    const saved = window.localStorage.getItem(STYLE_STORAGE_KEY);
-    return saved && saved in BOARD_STYLES ? (saved as BoardStyle) : "original";
+    try {
+      const saved = window.localStorage.getItem(STYLE_STORAGE_KEY);
+      return saved && saved in BOARD_STYLES ? (saved as BoardStyle) : "original";
+    } catch {
+      return "original";
+    }
   });
-  const [stylePickerOpen, setStylePickerOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
     const variables = [
-      "--cork",
-      "--cork-dark",
-      "--frame",
-      "--ink",
-      "--ink-soft",
-      "--pin",
-      "--note-yellow",
-      "--note-pink",
-      "--note-blue",
-      "--note-green",
-      "--note-paper",
-      "--tape",
-      "--primary",
-      "--ring",
-      "--frame-foreground",
+      "--cork", "--cork-dark", "--frame", "--ink", "--ink-soft", "--pin",
+      "--note-yellow", "--note-pink", "--note-blue", "--note-green",
+      "--note-paper", "--tape", "--primary", "--ring", "--frame-foreground",
     ];
 
     for (const variable of variables) root.style.removeProperty(variable);
@@ -132,10 +148,16 @@ export function BoardHeader({
       root.style.setProperty(variable, value);
     }
 
+    if (style === "ipad") {
+      document.body.style.backgroundImage = "none";
+    } else {
+      document.body.style.removeProperty("background-image");
+    }
+
     try {
       window.localStorage.setItem(STYLE_STORAGE_KEY, style);
     } catch {
-      // Die Auswahl funktioniert auch dann, wenn der Browser keinen Speicher erlaubt.
+      // Die Designauswahl bleibt auch ohne Browser-Speicher nutzbar.
     }
   }, [style]);
 
@@ -149,12 +171,7 @@ export function BoardHeader({
     </span>
   );
 
-  const titles = (
-    <span>
-      <span className="block font-hand text-4xl leading-none sm:text-5xl">{title}</span>
-      <span className="block text-sm font-semibold tracking-wide opacity-85">{subtitle}</span>
-    </span>
-  );
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <>
@@ -163,10 +180,12 @@ export function BoardHeader({
           {user ? (
             <button
               type="button"
-              onClick={() => setStylePickerOpen(true)}
-              aria-label="Stil des Schwarzen Bretts ändern"
-              title="Stil des Schwarzen Bretts ändern"
-              className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frame-foreground"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Menü öffnen"
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              title="Menü öffnen"
+              className="rounded-full transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frame-foreground"
             >
               {logo}
             </button>
@@ -180,119 +199,173 @@ export function BoardHeader({
               {logo}
             </Link>
           )}
-          {user ? (
-            <Link to="/" className="flex items-center gap-3">
-              {titles}
-            </Link>
-          ) : (
-            <span className="flex items-center gap-3">{titles}</span>
-          )}
+          <span>
+            <span className="block font-hand text-4xl leading-none sm:text-5xl">{title}</span>
+            <span className="block text-sm font-semibold tracking-wide opacity-85">{subtitle}</span>
+          </span>
         </div>
         {user && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 w-full text-sm opacity-85 sm:w-auto">
+          <div className="flex items-center justify-between gap-3 sm:justify-end">
+            <span className="text-sm opacity-85">
               Hallo {name}!{isAdmin && " · Admin"}
             </span>
-            {(features.inbox || features.staff) && (
-              <Button asChild variant="secondary" size="sm">
-                <Link to="/nachrichten">
-                  <MessageCircle /> Nachrichten
-                </Link>
-              </Button>
-            )}
-            {canEdit && (
-              <Button asChild variant="secondary" size="sm">
-                <Link to="/redaktion">
-                  <Newspaper /> Redaktion
-                </Link>
-              </Button>
-            )}
-            {isAdmin && (
-              <>
-                <Button asChild variant="secondary" size="sm">
-                  <Link to="/admin">
-                    <ShieldCheck /> Admin
-                  </Link>
-                </Button>
-                <Button asChild variant="secondary" size="sm">
-                  <Link to="/kasten">
-                    <Inbox /> Kummerkasten
-                  </Link>
-                </Button>
-              </>
-            )}
-            <Button asChild variant="secondary" size="sm">
-              <Link to="/protokolle">
-                <ClipboardList /> Protokolle
-              </Link>
-            </Button>
-            <Button variant="secondary" size="sm" onClick={signOut}>
-              <LogOut /> Abmelden
+            <Button type="button" variant="secondary" size="sm" onClick={() => setMenuOpen(true)}>
+              Menü öffnen
             </Button>
           </div>
         )}
       </header>
 
-      {user && stylePickerOpen && (
+      {user && menuOpen && (
         <div
-          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/55 p-3 backdrop-blur-md sm:p-5"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setStylePickerOpen(false);
+            if (event.target === event.currentTarget) closeMenu();
           }}
         >
           <section
             role="dialog"
             aria-modal="true"
-            aria-labelledby="board-style-title"
-            aria-describedby="board-style-description"
-            className="w-full max-w-md rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-2xl sm:p-6"
+            aria-labelledby="lpr-menu-title"
+            className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[28px] border border-white/60 bg-card/95 p-5 text-card-foreground shadow-2xl backdrop-blur-xl sm:p-7"
           >
             <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 id="board-style-title" className="text-xl font-bold">
-                  Stil des Schwarzen Bretts
-                </h2>
-                <p id="board-style-description" className="mt-1 text-sm text-muted-foreground">
-                  Wähle freiwillig ein Design. Deine Auswahl bleibt auf diesem Gerät gespeichert.
-                </p>
+              <div className="flex items-center gap-3">
+                {logo}
+                <div>
+                  <h2 id="lpr-menu-title" className="text-xl font-extrabold">LPR-Menü</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {name || "Angemeldet"}{isAdmin ? " · Administrator" : isLpr ? " · LPR-Mitglied" : ""}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
-                onClick={() => setStylePickerOpen(false)}
-                aria-label="Stilauswahl schließen"
+                onClick={closeMenu}
+                aria-label="Menü schließen"
                 className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
                 <X className="size-5" />
               </button>
             </div>
 
-            <div className="mt-5 grid gap-2">
-              {(Object.entries(BOARD_STYLES) as [BoardStyle, (typeof BOARD_STYLES)[BoardStyle]][]).map(
-                ([key, option]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setStyle(key)}
-                    aria-pressed={style === key}
-                    className="flex items-center gap-3 rounded-xl border border-border p-3 text-left transition-colors hover:bg-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            <div className="mt-6">
+              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <Home className="size-3.5" /> Navigation
+              </p>
+              <nav className="grid gap-2">
+                <Link
+                  to="/"
+                  onClick={closeMenu}
+                  className="flex items-center gap-3 rounded-2xl border border-border bg-background/70 p-3 font-semibold transition-colors hover:bg-secondary"
+                >
+                  <Home className="size-5 text-primary" />
+                  <span className="flex-1">Schwarzes Brett</span>
+                  <ChevronRight className="size-4 text-muted-foreground" />
+                </Link>
+
+                {(features.inbox || features.staff) && (
+                  <Link
+                    to="/nachrichten"
+                    onClick={closeMenu}
+                    className="flex items-center gap-3 rounded-2xl border border-border bg-background/70 p-3 font-semibold transition-colors hover:bg-secondary"
                   >
-                    <span
-                      className="size-10 shrink-0 rounded-full border border-black/10 shadow-inner"
-                      style={{ backgroundColor: option.swatch }}
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold">{option.label}</span>
-                      <span className="block text-sm text-muted-foreground">{option.description}</span>
-                    </span>
-                    {style === key && <Check className="size-5 text-primary" />}
-                  </button>
-                ),
-              )}
+                    <MessageCircle className="size-5 text-primary" />
+                    <span className="flex-1">Nachrichten</span>
+                    <ChevronRight className="size-4 text-muted-foreground" />
+                  </Link>
+                )}
+
+                {canEdit && (
+                  <Link
+                    to="/redaktion"
+                    onClick={closeMenu}
+                    className="flex items-center gap-3 rounded-2xl border border-border bg-background/70 p-3 font-semibold transition-colors hover:bg-secondary"
+                  >
+                    <Newspaper className="size-5 text-primary" />
+                    <span className="flex-1">Redaktion</span>
+                    <ChevronRight className="size-4 text-muted-foreground" />
+                  </Link>
+                )}
+
+                {(isLpr || isAdmin) && (
+                  <Link
+                    to="/protokolle"
+                    onClick={closeMenu}
+                    className="flex items-center gap-3 rounded-2xl border border-border bg-background/70 p-3 font-semibold transition-colors hover:bg-secondary"
+                  >
+                    <ClipboardList className="size-5 text-primary" />
+                    <span className="flex-1">Protokolle</span>
+                    <ChevronRight className="size-4 text-muted-foreground" />
+                  </Link>
+                )}
+
+                {isAdmin && (
+                  <>
+                    <Link
+                      to="/admin"
+                      onClick={closeMenu}
+                      className="flex items-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-3 font-semibold transition-colors hover:bg-primary/10"
+                    >
+                      <ShieldCheck className="size-5 text-primary" />
+                      <span className="flex-1">Admin</span>
+                      <ChevronRight className="size-4 text-muted-foreground" />
+                    </Link>
+                    <Link
+                      to="/kasten"
+                      onClick={closeMenu}
+                      className="flex items-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-3 font-semibold transition-colors hover:bg-primary/10"
+                    >
+                      <Inbox className="size-5 text-primary" />
+                      <span className="flex-1">Kummerkasten</span>
+                      <ChevronRight className="size-4 text-muted-foreground" />
+                    </Link>
+                  </>
+                )}
+              </nav>
             </div>
-            <div className="mt-5 flex justify-end">
-              <Button type="button" onClick={() => setStylePickerOpen(false)}>
-                Fertig
+
+            <div className="mt-6 border-t border-border pt-5">
+              <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <Palette className="size-3.5" /> Designs
+              </p>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {(Object.entries(BOARD_STYLES) as [BoardStyle, (typeof BOARD_STYLES)[BoardStyle]][]).map(
+                  ([key, option]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setStyle(key)}
+                      aria-pressed={style === key}
+                      className="flex min-w-0 items-center gap-3 rounded-2xl border border-border bg-background/70 p-3 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <span
+                        className="size-9 shrink-0 rounded-xl border border-black/10 shadow-inner"
+                        style={{ backgroundColor: option.swatch }}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-bold">{option.label}</span>
+                        <span className="block text-xs text-muted-foreground">{option.description}</span>
+                      </span>
+                      {style === key && <Check className="size-4 shrink-0 text-primary" />}
+                    </button>
+                  ),
+                )}
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-col-reverse gap-2 border-t border-border pt-5 sm:flex-row sm:justify-between">
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => {
+                  closeMenu();
+                  void signOut();
+                }}
+              >
+                <LogOut className="mr-2 size-4" /> Abmelden
               </Button>
+              <Button type="button" onClick={closeMenu}>Fertig</Button>
             </div>
           </section>
         </div>
