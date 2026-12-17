@@ -35,7 +35,7 @@ function AdminPage() {
   const tab = "flex-1 gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold sm:text-sm data-[state=active]:bg-ink data-[state=active]:text-note-paper";
 
   return (
-    <main className="mx-auto max-w-5xl px-3 py-4 sm:px-6 sm:py-8">
+    <main data-admin-page="true" className="mx-auto max-w-5xl px-3 py-4 sm:px-6 sm:py-8">
       <BoardHeader />
       <div className="board-frame mt-5 px-3 pb-10 pt-6 sm:px-8 sm:pt-8">
         <Link to="/" className="inline-flex items-center gap-1 rounded-full bg-note-paper px-3 py-1 text-sm font-bold text-ink shadow-sm">
