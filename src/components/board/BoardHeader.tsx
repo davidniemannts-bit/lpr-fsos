@@ -14,7 +14,6 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { Button } from "@/components/ui/button";
 
 const BOARD_STYLES = {
   original: {
@@ -205,14 +204,9 @@ export function BoardHeader({
           </span>
         </div>
         {user && (
-          <div className="flex items-center justify-between gap-3 sm:justify-end">
-            <span className="text-sm opacity-85">
-              Hallo {name}!{isAdmin && " · Admin"}
-            </span>
-            <Button type="button" variant="secondary" size="sm" onClick={() => setMenuOpen(true)}>
-              Menü öffnen
-            </Button>
-          </div>
+          <span className="text-sm opacity-85">
+            Hallo {name}!{isAdmin && " · Admin"}
+          </span>
         )}
       </header>
 
