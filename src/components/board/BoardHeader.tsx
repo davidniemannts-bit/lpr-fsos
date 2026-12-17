@@ -7,7 +7,6 @@ import {
   ShieldCheck,
   MessageCircle,
   Newspaper,
-  Paintbrush,
   X,
   Check,
 } from "lucide-react";
