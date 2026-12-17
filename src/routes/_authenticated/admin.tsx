@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, FileText, Settings, UserPlus, Users, SlidersHorizontal, ShieldCheck } from "lucide-react";
+import { ArrowLeft, FileText, Settings, UserPlus, Users, SlidersHorizontal } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { BoardHeader } from "@/components/board/BoardHeader";
 import { NoAccess } from "@/components/board/NoAccess";
@@ -48,14 +48,6 @@ function AdminPage() {
               ? "Als david.niemann kannst du Adminrechte anderer Konten verwalten. Admins können sich weiterhin nicht gegenseitig sperren oder löschen."
               : "Nur david.niemann kann Adminrechte vergeben oder entziehen. Admins können sich gegenseitig nicht sperren oder löschen."}
           </p>
-          <Link to="/admin/kontrollzentrum" className="mt-4 flex items-center gap-3 rounded-xl border-2 border-ink/15 bg-white p-4 font-bold text-ink shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <ShieldCheck className="size-6 shrink-0" />
-            <span className="min-w-0 flex-1">
-              <span className="block">Eigenständiges Admin-Kontrollzentrum</span>
-              <span className="mt-0.5 block text-xs font-normal text-ink-soft">Eigene Seite mit Verwaltungsübersicht, Prüfungen und Exporten öffnen.</span>
-            </span>
-            <span aria-hidden="true">→</span>
-          </Link>
           <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-5">
             <TabsList className="flex h-auto w-full flex-wrap gap-1 rounded-full bg-secondary p-1">
               <TabsTrigger value="tools" className={tab}><SlidersHorizontal className="size-4" /> Übersicht</TabsTrigger>
