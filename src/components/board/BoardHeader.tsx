@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
 
 const BOARD_STYLES = {
   original: {
@@ -133,6 +134,22 @@ export function BoardHeader({
     }
   });
   const [menuOpen, setMenuOpen] = useState(false);
+  const [legacyHeader, setLegacyHeader] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.localStorage.getItem("lpr-board-header-mode") === "legacy";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("lpr-board-header-mode", legacyHeader ? "legacy" : "menu");
+    } catch {
+      // Der Oberflächenmodus funktioniert auch ohne Browser-Speicher.
+    }
+  }, [legacyHeader]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -209,6 +226,27 @@ export function BoardHeader({
           </span>
         )}
       </header>
+
+      {user && legacyHeader && (
+        <nav aria-label="Alte Navigation" className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-frame/95 p-3 text-frame-foreground shadow-md">
+          {(features.inbox || features.staff) && (
+            <Button asChild variant="secondary" size="sm"><Link to="/nachrichten"><MessageCircle /> Nachrichten</Link></Button>
+          )}
+          {canEdit && (
+            <Button asChild variant="secondary" size="sm"><Link to="/redaktion"><Newspaper /> Redaktion</Link></Button>
+          )}
+          {isAdmin && (
+            <>
+              <Button asChild variant="secondary" size="sm"><Link to="/admin"><ShieldCheck /> Admin</Link></Button>
+              <Button asChild variant="secondary" size="sm"><Link to="/kasten"><Inbox /> Kummerkasten</Link></Button>
+            </>
+          )}
+          {(isLpr || isAdmin) && (
+            <Button asChild variant="secondary" size="sm"><Link to="/protokolle"><ClipboardList /> Protokolle</Link></Button>
+          )}
+          <Button variant="secondary" size="sm" onClick={() => { void signOut(); }}><LogOut /> Abmelden</Button>
+        </nav>
+      )}
 
       {user && menuOpen && (
         <div
@@ -319,6 +357,19 @@ export function BoardHeader({
               </nav>
             </div>
 
+            <div className="mt-6 border-t border-border pt-5">
+              <Button
+                type="button"
+                variant="secondary"
+                className="w-full justify-start"
+                onClick={() => setLegacyHeader((current) => !current)}
+              >
+                {legacyHeader ? "Zur neuen Oberfläche wechseln" : "Zur alten Oberfläche zurück"}
+              </Button>
+              <p className="mt-2 text-xs text-muted-foreground">
+                {legacyHeader ? "Die neue Navigation wird wieder aktiviert." : "Stellt die bisherigen Navigations-Buttons oben wieder her."}
+              </p>
+            </div>
             <div className="mt-6 border-t border-border pt-5">
               <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 <Palette className="size-3.5" /> Designs
